@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GATE XP Farmer — System Architecture & Component Legend</title>
+<style>
+  :root {
+    --bg: #0b090a;
+    --surface: #011627;
+    --surface-deep: #000910;
+    --border: #034a83;
+    --text: #fdfffc;
+    --muted: #a4d5fd;
+
+    /* 6 Major Component Base Hues */
+    --c-ui: #41ead4;        /* turquoise */
+    --c-state: #ff9f1c;     /* amber_glow */
+    --c-api: #067ddf;       /* ink_black electric blue */
+    --c-worker: #f71735;    /* strawberry_red */
+    --c-db: #43ca00;        /* porcelain emerald */
+    --c-obs: #de052f;       /* deep crimson */
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  ::selection { background: #41ead4; color: #000408; }
+  * { scrollbar-color: #034a83 #0b090a; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); padding: 24px; }
+  h1 { font-size: 1.65rem; font-weight: 700; letter-spacing: -0.025em; margin-bottom: 4px; color: var(--text); }
+  .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; }
+  .layout { display: grid; grid-template-columns: 1fr 330px; gap: 20px; max-width: 1400px; margin: 0 auto; align-items: start; }
+  .zone { border: 1.5px dashed #034a83; border-radius: 12px; padding: 14px; margin-bottom: 12px; background: rgba(1, 22, 39, 0.55); }
+  .zone-title { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 10px; font-weight: 700; }
+  .top-row { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+  .box { border-radius: 10px; padding: 12px 14px; border: 1.5px solid var(--border); }
+
+  /* Major Component Boxes */
+  .comp-ui { background: rgba(65, 234, 212, 0.10); border-color: var(--c-ui); }
+  .comp-state { background: rgba(255, 159, 28, 0.10); border-color: var(--c-state); }
+  .comp-api { background: rgba(6, 125, 223, 0.14); border-color: var(--c-api); }
+  .comp-worker { background: rgba(247, 23, 53, 0.12); border-color: var(--c-worker); }
+  .comp-db { background: rgba(67, 202, 0, 0.10); border-color: var(--c-db); }
+  .comp-obs { background: rgba(222, 5, 47, 0.12); border-color: var(--c-obs); }
+
+  .main-grid { display: grid; grid-template-columns: 1fr 250px; gap: 12px; margin-top: 10px; }
+  .layer-row { display: grid; grid-template-columns: 200px 1fr; gap: 12px; align-items: center; margin-bottom: 10px; }
+  .layer-name { font-weight: 700; font-size: 0.92rem; }
+  .layer-sub { font-size: 0.78rem; color: var(--muted); display: block; font-weight: 400; margin-top: 2px; }
+  .chips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .chip { background: var(--surface-deep); border-radius: 7px; padding: 7px 10px; font-size: 0.79rem; text-align: center; font-weight: 600; border: 1.5px solid transparent; }
+
+  /* Saturation / Shade Variations per Submodule */
+  .ui-1 { border-color: #12a28f; color: #b4f7ee; }
+  .ui-2 { border-color: #18d9bf; color: #d9fbf6; }
+  .ui-3 { border-color: #41ead4; color: #fdfffc; }
+  .ui-4 { border-color: #68eedc; color: #fdfffc; }
+
+  .st-1 { border-color: #a86200; color: #ffecd1; }
+  .st-2 { border-color: #e08300; color: #ffd9a3; }
+  .st-3 { border-color: #ff9f1c; color: #fdfffc; }
+  .st-4 { border-color: #ffb347; color: #fdfffc; }
+
+  .api-1 { border-color: #034a83; color: #a4d5fd; }
+  .api-2 { border-color: #067ddf; color: #fdfffc; }
+  .api-3 { border-color: #48aafa; color: #fdfffc; }
+  .api-4 { border-color: #a4d5fd; color: #fdfffc; }
+
+  .wk-1 { border-color: #9d061a; color: #fdd1d7; }
+  .wk-2 { border-color: #d10822; color: #fca2ae; }
+  .wk-3 { border-color: #f71735; color: #fdfffc; }
+  .wk-4 { border-color: #f8465e; color: #fdfffc; }
+
+  .db-1 { border-color: #226500; color: #b8ff95; }
+  .db-2 { border-color: #43ca00; color: #fdfffc; }
+  .db-3 { border-color: #75ff30; color: #fdfffc; }
+  .db-4 { border-color: #b8ff95; color: #fdfffc; }
+
+  .obs-1 { border-color: #8b031d; color: #fda4af; }
+  .obs-2 { border-color: #de052f; color: #fdfffc; }
+  .obs-3 { border-color: #f43f5e; color: #fdfffc; }
+  .obs-4 { border-color: #fb7185; color: #fdfffc; }
+
+  .workers-col { display: flex; flex-direction: column; gap: 8px; height: 100%; }
+  .platform-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .obs-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+
+  /* Side Legend */
+  .legend { background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px; padding: 16px; position: sticky; top: 20px; }
+  .legend h2 { font-size: 0.92rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--c-ui); margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+  .leg-item { display: flex; gap: 10px; margin-bottom: 12px; font-size: 0.8rem; line-height: 1.4; }
+  .swatch { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; margin-top: 3px; }
+  .leg-item strong { display: block; color: var(--text); }
+  .leg-item span { color: var(--muted); }
+  .shade-bar { display: flex; gap: 3px; margin-top: 4px; }
+  .shade-bar i { display: block; width: 16px; height: 5px; border-radius: 2px; }
+  .links { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 0.8rem; display: flex; flex-direction: column; gap: 6px; }
+  .links a { color: var(--c-ui); text-decoration: none; }
+  .links a:hover { text-decoration: underline; }
+  @media (max-width: 1024px) { .layout { grid-template-columns: 1fr; } .platform-chips, .obs-chips { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<div style="max-width:1400px;margin:0 auto;">
+  <h1>GATE XP Farmer — System Architecture &amp; Component Map</h1>
+  <p class="sub">Palette: Void Black (#0b090a) · Ink Black (#011627) · Turquoise (#41ead4) · Amber Glow (#ff9f1c) · Strawberry Red (#f71735) · Porcelain Emerald (#43ca00) · Crimson (#de052f)</p>
+</div>
+
+<div class="layout">
+  <div>
+    <!-- Top Row: Devices & External Cloud -->
+    <div class="top-row">
+      <div class="zone">
+        <div class="zone-title">Users' Devices</div>
+        <div class="box comp-ui" style="text-align:center;font-weight:700;">
+          Tauri 2.0 Shell (M1: Windows .exe · M2: Android NDK .apk) + Night-Before Colab T4 Whisper
+        </div>
+      </div>
+      <div class="zone">
+        <div class="zone-title">External Cloud Services</div>
+        <div class="box comp-obs" style="text-align:center;font-weight:700;">
+          OpenRouter LLM · Sentry · PostHog
+        </div>
+      </div>
+    </div>
+
+    <!-- Secure Transport -->
+    <div class="zone" style="text-align:center;font-size:0.84rem;color:var(--muted);font-weight:600;padding:8px;">
+      HTTPS + PKCE Bearer JWT · Tailscale MagicDNS / Cloudflare Tunnel (25s SSE Keepalive)
+    </div>
+
+    <!-- Main Platform Zone -->
+    <div class="zone">
+      <div class="zone-title">Home PC Worker + Always-On Supabase Cloud</div>
+
+      <!-- Middleware & Ingress -->
+      <div class="box comp-api" style="margin-bottom:10px;">
+        <div style="font-weight:700;font-size:0.88rem;margin-bottom:8px;color:#a4d5fd;">API Server, Tunnel &amp; Middleware Guard</div>
+        <div class="platform-chips">
+          <div class="chip api-1">Tailscale / Cloudflare Tunnel</div>
+          <div class="chip api-2">FastAPI :8000 REST + SSE</div>
+          <div class="chip api-3">Middleware (ReqID · CORS · Rate · JWKS)</div>
+          <div class="chip api-4">@gate/api-client (Typed Fetch + Upload)</div>
+        </div>
+      </div>
+
+      <div class="main-grid">
+        <div>
+          <!-- Frontend Workspace -->
+          <div class="box comp-ui layer-row">
+            <div>
+              <span class="layer-name" style="color:#41ead4;">Frontend Workspace</span>
+              <span class="layer-sub">React 19 + Turborepo<br/>(Tauri WebView)</span>
+            </div>
+            <div class="chips">
+              <div class="chip ui-1">Pages (Today · Roadmap · Arena)</div>
+              <div class="chip ui-2">Features &amp; Components</div>
+              <div class="chip ui-3">@gate/ui (Tokens · KaTeX · Motion)</div>
+              <div class="chip ui-4">@gate/assets &amp; Fonts (WOFF2 + SFX)</div>
+            </div>
+          </div>
+
+          <!-- State Triad & RPG Engine -->
+          <div class="box comp-state layer-row" style="margin-bottom:0;">
+            <div>
+              <span class="layer-name" style="color:#ff9f1c;">State Triad &amp; RPG</span>
+              <span class="layer-sub">Zero-Jitter Client<br/>&amp; Forge Math</span>
+            </div>
+            <div class="chips">
+              <div class="chip st-1">TanStack Query (Server Cache)</div>
+              <div class="chip st-2">Zustand (60fps Timer · SFX · Theme)</div>
+              <div class="chip st-3">Redux Toolkit (RPG Badges · DevTools)</div>
+              <div class="chip st-4">@gate/rpg-engine (XP · Ranks · Boss)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Background Workers Column -->
+        <div class="box comp-worker workers-col">
+          <div style="font-weight:700;font-size:0.88rem;text-align:center;color:#fca2ae;">AI &amp; Workers<br/><span style="font-weight:400;font-size:0.75rem;color:#fdd1d7;">(python -m app.jobs.worker)</span></div>
+          <div class="chip wk-1">SKIP LOCKED Poller + Heartbeat</div>
+          <div class="chip wk-2">faster-whisper (HI/EN 16kHz)</div>
+          <div class="chip wk-3">Open Notebook (:5055 OpenRouter)</div>
+          <div class="chip wk-4">GATE 2010–2025 PYQ + Non-MCQ Gate</div>
+        </div>
+      </div>
+
+      <!-- Platform DB & Auth -->
+      <div class="box comp-db" style="margin-top:10px;">
+        <div style="font-weight:700;font-size:0.88rem;margin-bottom:8px;color:#b8ff95;">Platform DB, Auth &amp; Offline Cache</div>
+        <div class="platform-chips">
+          <div class="chip db-1">Supabase Postgres (SELECT RLS)</div>
+          <div class="chip db-2">SECURITY DEFINER RPG RPCs</div>
+          <div class="chip db-3">Supabase Auth (PKCE) &amp; Realtime</div>
+          <div class="chip db-4">Tauri Store (Offline Queue &amp; Assets)</div>
+        </div>
+      </div>
+
+      <!-- Error Logging, Monitoring & Tests -->
+      <div class="box comp-obs" style="margin-top:10px;">
+        <div style="font-weight:700;font-size:0.88rem;margin-bottom:8px;color:#fda4af;">Error Logging, Monitoring &amp; QA</div>
+        <div class="obs-chips">
+          <div class="chip obs-1">structlog Rotating JSON + Scrubber</div>
+          <div class="chip obs-2">Sentry (FastAPI + React + Minidump)</div>
+          <div class="chip obs-3">PostHog Analytics &amp; /health</div>
+          <div class="chip obs-4">Tests (Vitest + Pytest + Playwright)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Side Component Ownership & Shade Legend -->
+  <aside class="legend">
+    <h2>Component &amp; Shade Legend</h2>
+
+    <div class="leg-item">
+      <span class="swatch" style="background:#41ead4;"></span>
+      <div>
+        <strong>1. Frontend Workspace (#41ead4)</strong>
+        <span>pages, features, components, @gate/ui, @gate/assets + fonts, src-tauri</span>
+        <div class="shade-bar"><i style="background:#12a28f"></i><i style="background:#18d9bf"></i><i style="background:#41ead4"></i><i style="background:#68eedc"></i><i style="background:#8ef2e5"></i></div>
+      </div>
+    </div>
+
+    <div class="leg-item">
+      <span class="swatch" style="background:#ff9f1c;"></span>
+      <div>
+        <strong>2. State Triad &amp; RPG (#ff9f1c)</strong>
+        <span>TanStack Query, Zustand (timer/SFX), Redux Toolkit, @gate/rpg-engine</span>
+        <div class="shade-bar"><i style="background:#a86200"></i><i style="background:#e08300"></i><i style="background:#ff9f1c"></i><i style="background:#ffb347"></i><i style="background:#ffc675"></i></div>
+      </div>
+    </div>
+
+    <div class="leg-item">
+      <span class="swatch" style="background:#067ddf;"></span>
+      <div>
+        <strong>3. API, Tunnel &amp; Guard (#067ddf)</strong>
+        <span>FastAPI :8000, middleware chain, @gate/api-client, Tailscale/Cloudflare</span>
+        <div class="shade-bar"><i style="background:#034a83"></i><i style="background:#067ddf"></i><i style="background:#48aafa"></i><i style="background:#a4d5fd"></i></div>
+      </div>
+    </div>
+
+    <div class="leg-item">
+      <span class="swatch" style="background:#f71735;"></span>
+      <div>
+        <strong>4. AI &amp; Workers (#f71735)</strong>
+        <span>SKIP LOCKED worker, faster-whisper, Open Notebook, PYQ Seeder, Non-MCQ Gate</span>
+        <div class="shade-bar"><i style="background:#9d061a"></i><i style="background:#d10822"></i><i style="background:#f71735"></i><i style="background:#f8465e"></i><i style="background:#fa7486"></i></div>
+      </div>
+    </div>
+
+    <div class="leg-item">
+      <span class="swatch" style="background:#43ca00;"></span>
+      <div>
+        <strong>5. Platform DB &amp; Auth (#43ca00)</strong>
+        <span>Supabase Postgres RLS, RPG RPCs, Auth PKCE, Realtime, Tauri Store</span>
+        <div class="shade-bar"><i style="background:#226500"></i><i style="background:#43ca00"></i><i style="background:#75ff30"></i><i style="background:#b8ff95"></i></div>
+      </div>
+    </div>
+
+    <div class="leg-item">
+      <span class="swatch" style="background:#de052f;"></span>
+      <div>
+        <strong>6. Logs, Monitoring &amp; QA (#de052f)</strong>
+        <span>structlog JSON logs, Sentry full-stack, PostHog, Vitest/Pytest/Playwright</span>
+        <div class="shade-bar"><i style="background:#8b031d"></i><i style="background:#de052f"></i><i style="background:#f43f5e"></i><i style="background:#fb7185"></i></div>
+      </div>
+    </div>
+
+    <div class="links">
+      <strong style="color:#fdfffc;">Interactive Graphify Views:</strong>
+      <a href="../../graphify-out/1_modules/graph.html">1. Modules Graph + Legend</a>
+      <a href="../../graphify-out/1_modules/callflow.html">1b. Modules Callflow &amp; Tables</a>
+      <a href="../../graphify-out/2_dataflow/graph.html">2. End-to-End Data Flow</a>
+      <a href="../../graphify-out/3_dependencies/graph.html">3. Dependency DAG (0 Cycles)</a>
+      <a href="../../graphify-out/3_dependencies/GRAPH_TREE.html">3b. Dependency Tree View</a>
+    </div>
+  </aside>
+</div>
+</body>
+</html>

@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1_modules — Complete Call Flow &amp; Architecture Documentation</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<style>
+:root {
+  --bg: #0b090a; --surface: #011627; --border: #034a83;
+  --text: #fdfffc; --muted: #a4d5fd; --accent: #41ead4;
+  --warn: #ff9f1c; --err: #f71735; --ok: #43ca00;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+.container { max-width: 1200px; margin: 0 auto; padding: 40px 24px; }
+h1 { font-size: 2.3rem; font-weight: 700; letter-spacing: -0.025em; margin-bottom: 8px; color: #fdfffc; }
+h2 { font-size: 1.7rem; margin: 48px 0 16px; padding-bottom: 8px; border-bottom: 2px solid var(--accent); }
+h3 { font-size: 1.25rem; margin: 32px 0 12px; color: var(--accent); }
+h4 { font-size: 1.05rem; margin: 20px 0 8px; color: var(--warn); }
+p { margin: 8px 0; color: var(--muted); }
+.subtitle { color: var(--muted); font-size: 1.1rem; margin-bottom: 32px; }
+.mermaid { background: #010d18; border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin: 20px 0; overflow-x: auto; position: relative; }
+.mermaid.is-enhanced { padding: 0; overflow: hidden; min-height: 260px; }
+.mermaid-viewport { padding: 54px 24px 24px; overflow: hidden; cursor: grab; touch-action: none; min-height: 260px; }
+.mermaid-viewport.is-dragging { cursor: grabbing; }
+.mermaid-viewport svg { max-width: none !important; height: auto; transform-origin: 0 0; transition: none; }
+.mermaid-toolbar { position: absolute; top: 10px; right: 10px; z-index: 3; display: flex; align-items: center; gap: 6px; padding: 6px; background: #011627; border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.28); }
+.mermaid-toolbar button, .mermaid-toolbar .zoom-level { height: 28px; min-width: 32px; border: 1px solid var(--border); border-radius: 6px; background: #011627; color: var(--text); font: 600 0.78rem system-ui, sans-serif; display: inline-flex; align-items: center; justify-content: center; }
+.mermaid-toolbar button { cursor: pointer; }
+.mermaid-toolbar button:hover { border-color: var(--accent); color: var(--accent); }
+.mermaid-toolbar .zoom-level { min-width: 52px; color: var(--muted); background: transparent; }
+.call-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.92rem; }
+.call-table th { background: #010d18; color: var(--accent); text-align: left; padding: 10px 14px; border: 1px solid var(--border); }
+.call-table td { padding: 8px 14px; border: 1px solid var(--border); vertical-align: top; }
+.call-table tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: 600; }
+.tag-async { background: #7c3aed33; color: #48aafa; }
+.tag-class { background: #05966933; color: var(--ok); }
+.tag-func { background: #2563eb33; color: var(--accent); }
+.tag-cmd { background: #d9770633; color: var(--warn); }
+.tag-endpoint { background: #dc262633; color: var(--err); }
+.tag-hook { background: #db277733; color: #f472b6; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin: 16px 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin: 16px 0; }
+.arrow-chain { font-family: 'Fira Code', monospace; font-size: 0.85rem; color: var(--accent); padding: 10px; background: rgba(56,189,248,0.06); border-radius: 6px; }
+code { font-family: 'Fira Code', 'Cascadia Code', monospace; background: rgba(255,255,255,0.06); padding: 1px 6px; border-radius: 3px; font-size: 0.88em; }
+ul, ol { margin: 8px 0 8px 24px; color: var(--muted); }
+li { margin: 4px 0; }
+a { color: var(--accent); }
+hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+.nav { position: sticky; top: 0; background: var(--bg); z-index: 10; padding: 12px 0; border-bottom: 1px solid var(--border); display: flex; gap: 20px; flex-wrap: wrap; font-size: 0.9rem; }
+.nav a { text-decoration: none; }
+.nav a:hover { text-decoration: underline; }
+@media (max-width: 768px) { .container { padding: 16px; } h1 { font-size: 1.8rem; } }
+
+
+/* emil-impeccable-polish */
+::selection { background: #41ead4; color: #000408; }
+* { scrollbar-color: #034a83 #0b090a; }
+.mermaid .nodeLabel, .mermaid .nodeLabel small { font-weight: 600; opacity: 1 !important; }
+.mermaid-toolbar button { transition: background-color 150ms cubic-bezier(0.23, 1, 0.32, 1), border-color 150ms cubic-bezier(0.23, 1, 0.32, 1), transform 120ms cubic-bezier(0.23, 1, 0.32, 1); }
+.mermaid-toolbar button:active { transform: scale(0.97); }
+.mermaid-toolbar button:focus-visible, .nav a:focus-visible { outline: 2px solid #41ead4; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>1_modules — Complete Call Flow &amp; Architecture Documentation</h1>
+<p class="subtitle">Generated from graphify knowledge graph: 24 nodes, 26 edges, 6 communities. Commit: d5cfbaa</p>
+
+<div class="nav">
+    <a href="#overview">Architecture Overview</a>
+    <a href="#sec-0">App Shell, Pages &amp; QA</a>
+    <a href="#sec-1">UI, Assets &amp; Fonts</a>
+    <a href="#sec-2">AI &amp; Whisper Workers</a>
+    <a href="#sec-3">Supabase DB &amp; Server</a>
+    <a href="#sec-4">Middleware, Logs &amp; Sentry</a>
+    <a href="#sec-5">State Triad &amp; RPG</a>
+</div>
+
+<!-- ====== Architecture Overview ====== -->
+<h2 id="overview">1. Architecture Overview</h2>
+
+<div class="mermaid">
+
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#011627", "primaryTextColor": "#fdfffc", "primaryBorderColor": "#41ead4", "secondaryColor": "#0b090a", "tertiaryColor": "#034a83", "background": "#010d18", "edgeLabelBackground": "#0b090a", "lineColor": "#48aafa", "textColor": "#fdfffc"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    SEC_0_7691CC45("App Shell, Pages &amp; QA<br/><small>6 nodes</small>")
+    class SEC_0_7691CC45 module;
+    SEC_1_298F9259("UI, Assets &amp; Fonts<br/><small>4 nodes</small>")
+    class SEC_1_298F9259 module;
+    SEC_2_45DA53FF("AI &amp; Whisper Workers<br/><small>4 nodes</small>")
+    class SEC_2_45DA53FF module;
+    SEC_3_90EB02A1("Supabase DB &amp; Server<br/><small>4 nodes</small>")
+    class SEC_3_90EB02A1 module;
+    SEC_4_E3784319("Middleware, Logs &amp; Sentry<br/><small>3 nodes</small>")
+    class SEC_4_E3784319 module;
+    SEC_5_F02E48AD("State Triad &amp; RPG<br/><small>3 nodes</small>")
+    class SEC_5_F02E48AD module;
+    SEC_0_7691CC45 -->|tests api rls| SEC_3_90EB02A1
+    SEC_0_7691CC45 -->|fetches mutates| SEC_5_F02E48AD
+    SEC_1_298F9259 -->|composed in| SEC_0_7691CC45
+    SEC_2_45DA53FF -->|claims skip locked| SEC_3_90EB02A1
+    SEC_3_90EB02A1 -->|guards requests| SEC_4_E3784319
+    SEC_5_F02E48AD -->|calls backend| SEC_3_90EB02A1
+    classDef entry fill:#382100,stroke:#ff9f1c,color:#fdfffc,stroke-width:2px;
+    classDef api fill:#011627,stroke:#067ddf,color:#fdfffc,stroke-width:2px;
+    classDef async fill:#340209,stroke:#f71735,color:#fdfffc,stroke-width:2px;
+    classDef klass fill:#163f00,stroke:#43ca00,color:#fdfffc,stroke-width:2px;
+    classDef ui fill:#063630,stroke:#41ead4,color:#fdfffc,stroke-width:2px;
+    classDef module fill:#011220,stroke:#48aafa,color:#fdfffc,stroke-width:2px;
+    classDef test fill:#2b030c,stroke:#de052f,color:#fdfffc,stroke-width:2px;
+    classDef concept fill:#2b030c,stroke:#de052f,color:#fdfffc,stroke-dasharray:4 3,stroke-width:2px;
+    classDef function fill:#011627,stroke:#41ead4,color:#fdfffc,stroke-width:2px;
+    style SEC_0_7691CC45 fill:#18d9bf,stroke:#fdfffc,color:#000408,stroke-width:2px;
+    style SEC_1_298F9259 fill:#41ead4,stroke:#fdfffc,color:#000408,stroke-width:2px;
+    style SEC_2_45DA53FF fill:#f71735,stroke:#fdfffc,color:#000408,stroke-width:2px;
+    style SEC_3_90EB02A1 fill:#067ddf,stroke:#fdfffc,color:#000408,stroke-width:2px;
+    style SEC_4_E3784319 fill:#de052f,stroke:#fdfffc,color:#fdfffc,stroke-width:2px;
+    style SEC_5_F02E48AD fill:#ff9f1c,stroke:#fdfffc,color:#000408,stroke-width:2px;
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h4>Architecture Layers</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>Layer</th><th>Nodes</th><th>Communities</th></tr>
+      <tr><td>App Shell, Pages &amp; QA</td><td>6</td><td><code>0</code></td></tr><tr><td>UI, Assets &amp; Fonts</td><td>4</td><td><code>1</code></td></tr><tr><td>AI &amp; Whisper Workers</td><td>4</td><td><code>2</code></td></tr><tr><td>Supabase DB &amp; Server</td><td>4</td><td><code>3</code></td></tr><tr><td>Middleware, Logs &amp; Sentry</td><td>3</td><td><code>4</code></td></tr><tr><td>State Triad &amp; RPG</td><td>3</td><td><code>5</code></td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Core Flow</h4>
+    <div class="arrow-chain">UI, Assets &amp; Fonts -&gt; App Shell, Pages &amp; QA -&gt; State Triad &amp; RPG -&gt; Supabase DB &amp; Server -&gt; Middleware, Logs &amp; Sentry -&gt; AI &amp; Whisper Workers</div>
+  </div>
+</div>
+<hr>
+<!-- ====== 2. App Shell, Pages & QA ====== -->
+<h2 id="sec-0">2. App Shell, Pages &amp; QA</h2>
+<p>App Shell, Pages &amp; QA groups implementation around tauri, apps, app, telemetry, mostly in packages/telemetry/index.ts, tests/README.md, src/store/uiStore.ts. This section covers 6 nodes and 5 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#011627", "primaryTextColor": "#fdfffc", "primaryBorderColor": "#41ead4", "secondaryColor": "#0b090a", "tertiaryColor": "#034a83", "background": "#010d18", "edgeLabelBackground": "#0b090a", "lineColor": "#48aafa", "textColor": "#fdfffc"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: App Shell, Pages &amp; QA (6 nodes, 5 edges)
+    pkg_telemetry_b1814d7d("@gate/telemetry (@sentry/react + PostHog)<br/><small>packages/telemetry/index.ts</small>")
+    tauri_shell_3db3c3b7("src-tauri (Windows .exe / M2 Android ND...<br/><small>src-tauri/src/lib.rs</small>")
+    app_features_d530a6ac("features (today, roadmap, solve, boss,...<br/><small>src/features/index.ts</small>")
+    app_pages_b024d4e9("pages (Today, Roadmap, Arena, Boss, Set...<br/><small>src/pages/index.tsx</small>")
+    store_zustand_36dbc7ad("store/uiStore (Zustand 60fps Timer, SFX...<br/><small>src/store/uiStore.ts</small>")
+    tests_suite_ebbd741f("tests (Vitest + Pytest RLS/API + Playwr...<br/><small>tests/README.md</small>")
+    pkg_telemetry_b1814d7d -->|tracks errors funnels| app_pages_b024d4e9
+    tests_suite_ebbd741f -->|tests ui e2e| app_features_d530a6ac
+    app_features_d530a6ac -->|drives timer sfx| store_zustand_36dbc7ad
+    app_features_d530a6ac -->|mounted in| app_pages_b024d4e9
+    app_pages_b024d4e9 -->|hosted in| tauri_shell_3db3c3b7
+    class pkg_telemetry_b1814d7d function;
+    class tauri_shell_3db3c3b7 module;
+    class app_features_d530a6ac ui;
+    class app_pages_b024d4e9 ui;
+    class store_zustand_36dbc7ad ui;
+    class tests_suite_ebbd741f test;
+    classDef entry fill:#382100,stroke:#ff9f1c,color:#fdfffc,stroke-width:2px;
+    classDef api fill:#011627,stroke:#067ddf,color:#fdfffc,stroke-width:2px;
+    classDef async fill:#340209,stroke:#f71735,color:#fdfffc,stroke-width:2px;
+    classDef klass fill:#163f00,stroke:#43ca00,color:#fdfffc,stroke-width:2px;
+    classDef ui fill:#063630,stroke:#41ead4,color:#fdfffc,stroke-width:2px;
+    classDef module fill:#011220,stroke:#48aafa,color:#fdfffc,stroke-width:2px;
+    classDef test fill:#2b030c,stroke:#de052f,color:#fdfffc,stroke-width:2px;
+    classDef concept fill:#2b030c,stroke:#de052f,color:#fdfffc,stroke-dasharray:4 3,stroke-width:2px;
+    classDef function fill:#011627,stroke:#41ead4,color:#fdfffc,stroke-width:2px;
+    style pkg_telemetry_b1814d7d fill:#f43f5e,stroke:#de052f,color:#000408,stroke-width:2px;
+    style tauri_shell_3db3c3b7 fill:#41ead4,stroke:#41ead4,color:#000408,stroke-width:2px;
+    style app_features_d530a6ac fill:#8ef2e5,stroke:#41ead4,color:#000408,stroke-width:2px;
+    style app_pages_b024d4e9 fill:#b4f7ee,stroke:#41ead4,color:#000408,stroke-width:2px;
+    style store_zustand_36dbc7ad fill:#ffb347,stroke:#ff9f1c,color:#000408,stroke-width:2px;
+    style tests_suite_ebbd741f fill:#fb7185,stroke:#de052f,color:#000408,stroke-width:2px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>@gate/telemetry (@sentry/react + PostHog)</code><br><small style="color:var(--muted)">packages/telemetry/index.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>@gate/telemetry (@sentry/react + PostHog) node in packages/telemetry/index.ts.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>tests (Vitest + Pytest RLS/API + Playwright E2E)</code><br><small style="color:var(--muted)">tests/README.md</small></td>
+  <td><span class="tag tag-func">Test</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Verifies imports, entry points, or version behavior.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>store/uiStore (Zustand 60fps Timer, SFX, Theme)</code><br><small style="color:var(--muted)">src/store/uiStore.ts</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>store/uiStore (Zustand 60fps Timer, SFX, Theme) node in src/store/uiStore.ts.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>features (today, roadmap, solve, boss, ingest)</code><br><small style="color:var(--muted)">src/features/index.ts</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Turns a local path or remote repository into analysis context.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>pages (Today, Roadmap, Arena, Boss, Settings)</code><br><small style="color:var(--muted)">src/pages/index.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Organizes documentation pages, navigation, or content lookup.</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><code>src-tauri (Windows .exe / M2 Android NDK .apk)</code><br><small style="color:var(--muted)">src-tauri/src/lib.rs</small></td>
+  <td><span class="tag tag-class">Module</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>src-tauri (Windows .exe / M2 Android NDK .apk) node in src-tauri/src/lib.rs.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>src-tauri/src/lib.rs</code></td><td>1 nodes</td></tr>
+<tr><td><code>src/features/index.ts</code></td><td>1 nodes</td></tr>
+<tr><td><code>src/pages/index.tsx</code></td><td>1 nodes</td></tr>
+<tr><td><code>src/store/uiStore.ts</code></td><td>1 nodes</td></tr>
+<tr><td><code>packages/telemetry/index.ts</code></td><td>1 nodes</td></tr>
+<tr><td><code>tests/README.md</code></td><td>1 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>How This Diagram Works</h4>
+    <p>Features mount inside route pages, and those pages run inside the Tauri shell. User interactions drive the Zustand timer and sound store directly, while telemetry tracks errors and Playwright tests check the UI.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 3. UI, Assets & Fonts ====== -->
+<h2 id="sec-1">3. UI, Assets &amp; Fonts</h2>
+<p>UI, Assets &amp; Fonts groups implementation around indexts, gate, assets, packages, mostly in src/components/index.ts, packages/assets/index.ts, assets/fonts/index.css. This section covers 4 nodes and 3 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#011627", "primaryTextColor": "#fdfffc", "primaryBorderColor": "#41ead4", "secondaryColor": "#0b090a", "tertiaryColor": "#034a83", "background": "#010d18", "edgeLabelBackground": "#0b090a", "lineColor": "#48aafa", "textColor": "#fdfffc"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: UI, Assets &amp; Fonts (4 nodes, 3 edges)
+    pkg_fonts_0e5c8e0a("@gate/fonts (Offline WOFF2 + KaTeX Fonts)<br/><small>assets/fonts/index.css</small>")
+    pkg_assets_b48b0268("@gate/assets (Sprites, Icons, Instant SFX)<br/><small>packages/assets/index.ts</small>")
+    pkg_ui_96552c84("@gate/ui (Forge Tokens, Motion, KaTeX,...<br/><small>packages/ui/index.ts</small>")
+    app_components_ee661ccf("components (QuestCard, TimerBar, NavShell)<br/><small>src/components/index.ts</small>")
+    pkg_assets_b48b0268 -->|feeds ui assets| pkg_ui_96552c84
+    pkg_fonts_0e5c8e0a -->|bundled in| pkg_assets_b48b0268
+    pkg_ui_96552c84 -->|renders primitives| app_components_ee661ccf
+    class pkg_fonts_0e5c8e0a function;
+    class pkg_assets_b48b0268 async;
+    class pkg_ui_96552c84 function;
+    class app_components_ee661ccf ui;
+    classDef entry fill:#382100,stroke:#ff9f1c,color:#fdfffc,stroke-width:2px;
+    classDef api fill:#011627,stroke:#067ddf,color:#fdfffc,stroke-width:2px;
+    classDef async fill:#340209,stroke:#f71735,color:#fdfffc,stroke-width:2px;
+    classDef klass fill:#163f00,stroke:#43ca00,color:#fdfffc,stroke-width:2px;
+    classDef ui fill:#063630,stroke:#41ead4,color:#fdfffc,stroke-width:2px;
+    classDef module fill:#011220,stroke:#48aafa,color:#fdfffc,stroke-width:2px;
+    classDef test fill:#2b030c,stroke:#de052f,color:#fdfffc,stroke-width:2px;
+    classDef concept fill:#2b030c,stroke:#de052f,color:#fdfffc,stroke-dasharray:4 3,stroke-width:2px;
+    classDef function fill:#011627,stroke:#41ead4,color:#fdfffc,stroke-width:2px;
+    style pkg_fonts_0e5c8e0a fill:#12a28f,stroke:#41ead4,color:#000408,stroke-width:2px;
+    style pkg_assets_b48b0268 fill:#18d9bf,stroke:#41ead4,color:#000408,stroke-width:2px;
+    style pkg_ui_96552c84 fill:#41ead4,stroke:#41ead4,color:#000408,stroke-width:2px;
+    style app_components_ee661ccf fill:#68eedc,stroke:#41ead4,color:#000408,stroke-width:2px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>components (QuestCard, TimerBar, NavShell)</code><br><small style="color:var(--muted)">src/components/index.ts</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>components (QuestCard, TimerBar, NavShell) node in src/components/index.ts.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>@gate/assets (Sprites, Icons, Instant SFX)</code><br><small style="color:var(--muted)">packages/assets/index.ts</small></td>
+  <td><span class="tag tag-async">Async</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>@gate/assets (Sprites, Icons, Instant SFX) node in packages/assets/index.ts.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>@gate/fonts (Offline WOFF2 + KaTeX Fonts)</code><br><small style="color:var(--muted)">assets/fonts/index.css</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>@gate/fonts (Offline WOFF2 + KaTeX Fonts) node in assets/fonts/index.css.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>@gate/ui (Forge Tokens, Motion, KaTeX, Confetti)</code><br><small style="color:var(--muted)">packages/ui/index.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>@gate/ui (Forge Tokens, Motion, KaTeX, Confetti) node in packages/ui/index.ts.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>src/components/index.ts</code></td><td>1 nodes</td></tr>
+<tr><td><code>assets/fonts/index.css</code></td><td>1 nodes</td></tr>
+<tr><td><code>packages/assets/index.ts</code></td><td>1 nodes</td></tr>
+<tr><td><code>packages/ui/index.ts</code></td><td>1 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>How This Diagram Works</h4>
+    <p>Self-hosted fonts bundle into the assets package, which supplies icons and sounds to the UI primitives. App components wrap those primitives before features pull them in.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 4. AI & Whisper Workers ====== -->
+<h2 id="sec-2">4. AI &amp; Whisper Workers</h2>
+<p>AI &amp; Whisper Workers groups implementation around services, worker, api, app, mostly in app/jobs/worker.py, app/services/open_notebook.py, app/services/question_gen.py. This section covers 4 nodes and 4 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#011627", "primaryTextColor": "#fdfffc", "primaryBorderColor": "#41ead4", "secondaryColor": "#0b090a", "tertiaryColor": "#034a83", "background": "#010d18", "edgeLabelBackground": "#0b090a", "lineColor": "#48aafa", "textColor": "#fdfffc"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: AI &amp; Whisper Workers (4 nodes, 4 edges)
+    bg_worker_4591fbd5("background_jobs (Separate Worker: SKIP...<br/><small>app/jobs/worker.py</small>")
+    svc_notebook_e64e658e("services/open_notebook (:5055 OpenRoute...<br/><small>app/services/open_notebook.py</small>")
+    svc_qgen_b9f1edf5("services/question_gen (25m Chunks + Non...<br/><small>app/services/question_gen.py</small>")
+    svc_transcriber_e91afb4c("services/transcriber (yt-dlp + ffmpeg +...<br/><small>app/services/transcriber.py</small>")
+    bg_worker_4591fbd5 -->|queries openrouter pyqs| svc_notebook_e64e658e
+    bg_worker_4591fbd5 -->|runs whisper| svc_transcriber_e91afb4c
+    svc_notebook_e64e658e -->|generates problems| svc_qgen_b9f1edf5
+    svc_transcriber_e91afb4c -->|sends segments| svc_qgen_b9f1edf5
+    class bg_worker_4591fbd5 function;
+    class svc_notebook_e64e658e module;
+    class svc_qgen_b9f1edf5 module;
+    class svc_transcriber_e91afb4c module;
+    classDef entry fill:#382100,stroke:#ff9f1c,color:#fdfffc,stroke-width:2px;
+    classDef api fill:#011627,stroke:#067ddf,color:#fdfffc,stroke-width:2px;
+    classDef async fill:#340209,stroke:#f71735,color:#fdfffc,stroke-width:2px;
+    classDef klass fill:#163f00,stroke:#43ca00,color:#fdfffc,stroke-width:2px;
+    classDef ui fill:#063630,stroke:#41ead4,color:#fdfffc,stroke-width:2px;
+    classDef module fill:#011220,stroke:#48aafa,color:#fdfffc,stroke-width:2px;
+    classDef test fill:#2b030c,stroke:#de052f,color:#fdfffc,stroke-width:2px;
+    classDef concept fill:#2b030c,stroke:#de052f,color:#fdfffc,stroke-dasharray:4 3,stroke-width:2px;
+    classDef function fill:#011627,stroke:#41ead4,color:#fdfffc,stroke-width:2px;
+    style bg_worker_4591fbd5 fill:#f71735,stroke:#f71735,color:#000408,stroke-width:2px;
+    style svc_notebook_e64e658e fill:#fa7486,stroke:#f71735,color:#000408,stroke-width:2px;
+    style svc_qgen_b9f1edf5 fill:#fca2ae,stroke:#f71735,color:#000408,stroke-width:2px;
+    style svc_transcriber_e91afb4c fill:#f8465e,stroke:#f71735,color:#000408,stroke-width:2px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>background_jobs (Separate Worker: SKIP LOCKED)</code><br><small style="color:var(--muted)">app/jobs/worker.py</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>background_jobs (Separate Worker: SKIP LOCKED) node in app/jobs/worker.py.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>services/open_notebook (:5055 OpenRouter + PYQs)</code><br><small style="color:var(--muted)">app/services/open_notebook.py</small></td>
+  <td><span class="tag tag-class">Module</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>services/open_notebook (:5055 OpenRouter + PYQs) node in app/services/open_notebook.py.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>services/question_gen (25m Chunks + Non-MCQ Gate)</code><br><small style="color:var(--muted)">app/services/question_gen.py</small></td>
+  <td><span class="tag tag-class">Module</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>services/question_gen (25m Chunks + Non-MCQ Gate) node in app/services/question_gen.py.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>services/transcriber (yt-dlp + ffmpeg + Whisper HI/EN)</code><br><small style="color:var(--muted)">app/services/transcriber.py</small></td>
+  <td><span class="tag tag-class">Module</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>services/transcriber (yt-dlp + ffmpeg + Whisper HI/EN) node in app/services/transcriber.py.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>app/jobs/worker.py</code></td><td>1 nodes</td></tr>
+<tr><td><code>app/services/open_notebook.py</code></td><td>1 nodes</td></tr>
+<tr><td><code>app/services/question_gen.py</code></td><td>1 nodes</td></tr>
+<tr><td><code>app/services/transcriber.py</code></td><td>1 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>How This Diagram Works</h4>
+    <p>The standalone worker runs faster-whisper for Hindi and English audio and calls Open Notebook with OpenRouter and GATE PYQ context. Both streams feed the question generator, which chunks transcripts and strips out MCQs.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 5. Supabase DB & Server ====== -->
+<h2 id="sec-3">5. Supabase DB &amp; Server</h2>
+<p>Supabase DB &amp; Server groups implementation around colab, supabase, api, whisper, mostly in colab/gate_whisper_batch.ipynb, supabase/migrations/001_initial_schema.sql, packages/api-client/index.ts. This section covers 4 nodes and 4 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#011627", "primaryTextColor": "#fdfffc", "primaryBorderColor": "#41ead4", "secondaryColor": "#0b090a", "tertiaryColor": "#034a83", "background": "#010d18", "edgeLabelBackground": "#0b090a", "lineColor": "#48aafa", "textColor": "#fdfffc"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: Supabase DB &amp; Server (4 nodes, 4 edges)
+    colab_batch_be23e2df("colab (Night-Before Colab T4 Whisper to ...<br/><small>colab/gate_whisper_batch.ipynb</small>")
+    pkg_api_512207f3("@gate/api-client (Supabase PKCE + SSE +...<br/><small>packages/api-client/index.ts</small>")
+    db_supabase_e138c56a("db/supabase (Postgres RLS + RPG RPCs +...<br/><small>supabase/migrations/001_initial_schema.sql</small>")
+    srv_fastapi_363ae6ae("server (FastAPI :8000 REST + fetch-SSE)<br/><small>worker-api/app/main.py</small>")
+    colab_batch_be23e2df -->|uploads json| srv_fastapi_363ae6ae
+    pkg_api_512207f3 -->|https sse upload| srv_fastapi_363ae6ae
+    pkg_api_512207f3 -->|select rpc realtime| db_supabase_e138c56a
+    srv_fastapi_363ae6ae -->|enqueues jobs| db_supabase_e138c56a
+    class colab_batch_be23e2df module;
+    class pkg_api_512207f3 api;
+    class db_supabase_e138c56a module;
+    class srv_fastapi_363ae6ae api;
+    classDef entry fill:#382100,stroke:#ff9f1c,color:#fdfffc,stroke-width:2px;
+    classDef api fill:#011627,stroke:#067ddf,color:#fdfffc,stroke-width:2px;
+    classDef async fill:#340209,stroke:#f71735,color:#fdfffc,stroke-width:2px;
+    classDef klass fill:#163f00,stroke:#43ca00,color:#fdfffc,stroke-width:2px;
+    classDef ui fill:#063630,stroke:#41ead4,color:#fdfffc,stroke-width:2px;
+    classDef module fill:#011220,stroke:#48aafa,color:#fdfffc,stroke-width:2px;
+    classDef test fill:#2b030c,stroke:#de052f,color:#fdfffc,stroke-width:2px;
+    classDef concept fill:#2b030c,stroke:#de052f,color:#fdfffc,stroke-dasharray:4 3,stroke-width:2px;
+    classDef function fill:#011627,stroke:#41ead4,color:#fdfffc,stroke-width:2px;
+    style colab_batch_be23e2df fill:#9d061a,stroke:#f71735,color:#fdfffc,stroke-width:2px;
+    style pkg_api_512207f3 fill:#067ddf,stroke:#067ddf,color:#000408,stroke-width:2px;
+    style db_supabase_e138c56a fill:#43ca00,stroke:#43ca00,color:#000408,stroke-width:2px;
+    style srv_fastapi_363ae6ae fill:#48aafa,stroke:#067ddf,color:#000408,stroke-width:2px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>colab (Night-Before Colab T4 Whisper -&gt; JSON)</code><br><small style="color:var(--muted)">colab/gate_whisper_batch.ipynb</small></td>
+  <td><span class="tag tag-class">Module</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>colab (Night-Before Colab T4 Whisper -&gt; JSON) node in colab/gate_whisper_batch.ipynb.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>db/supabase (Postgres RLS + RPG RPCs + Realtime)</code><br><small style="color:var(--muted)">supabase/migrations/001_initial_schema.sql</small></td>
+  <td><span class="tag tag-class">Module</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>db/supabase (Postgres RLS + RPG RPCs + Realtime) node in supabase/migrations/001_initial_schema.sql.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>@gate/api-client (Supabase PKCE + SSE + Upload)</code><br><small style="color:var(--muted)">packages/api-client/index.ts</small></td>
+  <td><span class="tag tag-endpoint">API</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>@gate/api-client (Supabase PKCE + SSE + Upload) node in packages/api-client/index.ts.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>server (FastAPI :8000 REST + fetch-SSE)</code><br><small style="color:var(--muted)">worker-api/app/main.py</small></td>
+  <td><span class="tag tag-endpoint">API</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>server (FastAPI :8000 REST + fetch-SSE) node in worker-api/app/main.py.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>colab/gate_whisper_batch.ipynb</code></td><td>1 nodes</td></tr>
+<tr><td><code>packages/api-client/index.ts</code></td><td>1 nodes</td></tr>
+<tr><td><code>worker-api/app/main.py</code></td><td>1 nodes</td></tr>
+<tr><td><code>supabase/migrations/001_initial_schema.sql</code></td><td>1 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>How This Diagram Works</h4>
+    <p>The API client talks to both Supabase and the FastAPI server. FastAPI queues video jobs into Supabase and accepts pre-built transcripts uploaded from the Colab notebook.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 6. Middleware, Logs & Sentry ====== -->
+<h2 id="sec-4">6. Middleware, Logs &amp; Sentry</h2>
+<p>Middleware, Logs &amp; Sentry groups implementation around services, worker, api, app, mostly in app/logging/setup.py, app/monitoring/setup.py, app/middleware/chain.py. This section covers 3 nodes and 2 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#011627", "primaryTextColor": "#fdfffc", "primaryBorderColor": "#41ead4", "secondaryColor": "#0b090a", "tertiaryColor": "#034a83", "background": "#010d18", "edgeLabelBackground": "#0b090a", "lineColor": "#48aafa", "textColor": "#fdfffc"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: Middleware, Logs &amp; Sentry (3 nodes, 2 edges)
+    err_logging_43dcca2a("error_logging (structlog Rotating JSON...<br/><small>app/logging/setup.py</small>")
+    mw_chain_86518888("middleware (ReqID, CORS, RateLimit, JWK...<br/><small>app/middleware/chain.py</small>")
+    mon_obs_5177f02a("monitoring (Sentry FastAPI + /health +...<br/><small>app/monitoring/setup.py</small>")
+    mw_chain_86518888 -->|reports sentry metrics| mon_obs_5177f02a
+    mw_chain_86518888 -->|writes json logs| err_logging_43dcca2a
+    class err_logging_43dcca2a module;
+    class mw_chain_86518888 api;
+    class mon_obs_5177f02a module;
+    classDef entry fill:#382100,stroke:#ff9f1c,color:#fdfffc,stroke-width:2px;
+    classDef api fill:#011627,stroke:#067ddf,color:#fdfffc,stroke-width:2px;
+    classDef async fill:#340209,stroke:#f71735,color:#fdfffc,stroke-width:2px;
+    classDef klass fill:#163f00,stroke:#43ca00,color:#fdfffc,stroke-width:2px;
+    classDef ui fill:#063630,stroke:#41ead4,color:#fdfffc,stroke-width:2px;
+    classDef module fill:#011220,stroke:#48aafa,color:#fdfffc,stroke-width:2px;
+    classDef test fill:#2b030c,stroke:#de052f,color:#fdfffc,stroke-width:2px;
+    classDef concept fill:#2b030c,stroke:#de052f,color:#fdfffc,stroke-dasharray:4 3,stroke-width:2px;
+    classDef function fill:#011627,stroke:#41ead4,color:#fdfffc,stroke-width:2px;
+    style err_logging_43dcca2a fill:#b50426,stroke:#de052f,color:#fdfffc,stroke-width:2px;
+    style mw_chain_86518888 fill:#a4d5fd,stroke:#067ddf,color:#000408,stroke-width:2px;
+    style mon_obs_5177f02a fill:#de052f,stroke:#de052f,color:#fdfffc,stroke-width:2px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>error_logging (structlog Rotating JSON + Scrubber)</code><br><small style="color:var(--muted)">app/logging/setup.py</small></td>
+  <td><span class="tag tag-class">Module</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>error_logging (structlog Rotating JSON + Scrubber) node in app/logging/setup.py.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>monitoring (Sentry FastAPI + /health + PostHog)</code><br><small style="color:var(--muted)">app/monitoring/setup.py</small></td>
+  <td><span class="tag tag-class">Module</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>monitoring (Sentry FastAPI + /health + PostHog) node in app/monitoring/setup.py.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>middleware (ReqID, CORS, RateLimit, JWKS, Errors)</code><br><small style="color:var(--muted)">app/middleware/chain.py</small></td>
+  <td><span class="tag tag-endpoint">API</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>middleware (ReqID, CORS, RateLimit, JWKS, Errors) node in app/middleware/chain.py.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>app/logging/setup.py</code></td><td>1 nodes</td></tr>
+<tr><td><code>app/middleware/chain.py</code></td><td>1 nodes</td></tr>
+<tr><td><code>app/monitoring/setup.py</code></td><td>1 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>How This Diagram Works</h4>
+    <p>FastAPI requests pass through the middleware chain for CORS, rate limits, and JWT checks. That chain writes JSON logs through structlog and sends exceptions and health telemetry to Sentry and PostHog.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 7. State Triad & RPG ====== -->
+<h2 id="sec-5">7. State Triad &amp; RPG</h2>
+<p>State Triad &amp; RPG groups implementation around store, rpg, engine, apps, mostly in packages/rpg-engine/index.ts, src/store/rpgSlice.ts, src/store/queryClient.ts. This section covers 3 nodes and 2 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#011627", "primaryTextColor": "#fdfffc", "primaryBorderColor": "#41ead4", "secondaryColor": "#0b090a", "tertiaryColor": "#034a83", "background": "#010d18", "edgeLabelBackground": "#0b090a", "lineColor": "#48aafa", "textColor": "#fdfffc"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: State Triad &amp; RPG (3 nodes, 2 edges)
+    pkg_rpg_04915470("@gate/rpg-engine (XP, Ranks, Boss DMG M...<br/><small>packages/rpg-engine/index.ts</small>")
+    store_tq_7ba64edd("store/query (TanStack Query + Offline Q...<br/><small>src/store/queryClient.ts</small>")
+    store_redux_005b5de8("store/rpgSlice (Redux RPG Presentation...<br/><small>src/store/rpgSlice.ts</small>")
+    pkg_rpg_04915470 -->|provides math| store_redux_005b5de8
+    store_tq_7ba64edd -->|syncs rpg state| store_redux_005b5de8
+    class pkg_rpg_04915470 function;
+    class store_tq_7ba64edd ui;
+    class store_redux_005b5de8 ui;
+    classDef entry fill:#382100,stroke:#ff9f1c,color:#fdfffc,stroke-width:2px;
+    classDef api fill:#011627,stroke:#067ddf,color:#fdfffc,stroke-width:2px;
+    classDef async fill:#340209,stroke:#f71735,color:#fdfffc,stroke-width:2px;
+    classDef klass fill:#163f00,stroke:#43ca00,color:#fdfffc,stroke-width:2px;
+    classDef ui fill:#063630,stroke:#41ead4,color:#fdfffc,stroke-width:2px;
+    classDef module fill:#011220,stroke:#48aafa,color:#fdfffc,stroke-width:2px;
+    classDef test fill:#2b030c,stroke:#de052f,color:#fdfffc,stroke-width:2px;
+    classDef concept fill:#2b030c,stroke:#de052f,color:#fdfffc,stroke-dasharray:4 3,stroke-width:2px;
+    classDef function fill:#011627,stroke:#41ead4,color:#fdfffc,stroke-width:2px;
+    style pkg_rpg_04915470 fill:#e08300,stroke:#ff9f1c,color:#000408,stroke-width:2px;
+    style store_tq_7ba64edd fill:#ff9f1c,stroke:#ff9f1c,color:#000408,stroke-width:2px;
+    style store_redux_005b5de8 fill:#ffc675,stroke:#ff9f1c,color:#000408,stroke-width:2px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>@gate/rpg-engine (XP, Ranks, Boss DMG Math)</code><br><small style="color:var(--muted)">packages/rpg-engine/index.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>@gate/rpg-engine (XP, Ranks, Boss DMG Math) node in packages/rpg-engine/index.ts.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>store/rpgSlice (Redux RPG Presentation + Badges)</code><br><small style="color:var(--muted)">src/store/rpgSlice.ts</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>store/rpgSlice (Redux RPG Presentation + Badges) node in src/store/rpgSlice.ts.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>store/query (TanStack Query + Offline Queue)</code><br><small style="color:var(--muted)">src/store/queryClient.ts</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>store/query (TanStack Query + Offline Queue) node in src/store/queryClient.ts.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>src/store/queryClient.ts</code></td><td>1 nodes</td></tr>
+<tr><td><code>src/store/rpgSlice.ts</code></td><td>1 nodes</td></tr>
+<tr><td><code>packages/rpg-engine/index.ts</code></td><td>1 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>How This Diagram Works</h4>
+    <p>TanStack Query fetches server data and updates the Redux RPG slice once Postgres replies. The RPG engine supplies the pure XP and rank formulas Redux uses to display level and boss state.</p>
+  </div>
+</div>
+<hr>
+
+<h2 id="stats">Project Statistics</h2>
+
+<div class="grid">
+  <div class="card">
+    <h4>Graph</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><td>Nodes</td><td>24</td></tr>
+      <tr><td>Edges</td><td>26</td></tr>
+      <tr><td>Hyperedges</td><td>0</td></tr>
+      <tr><td>Communities</td><td>6</td></tr>
+      <tr><td>Documented Sections</td><td>6</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Edge Confidence</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><td>EXTRACTED</td><td>26</td></tr>
+      <tr><td>INFERRED</td><td>0</td></tr>
+      <tr><td>AMBIGUOUS</td><td>0</td></tr>
+    </table>
+  </div>
+</div>
+
+<div style="text-align:center; padding:40px 0; color: var(--muted); font-size:0.9rem;">
+  <p>1_modules — Architecture Documentation</p>
+  <p>Generated: 2026-12-16 13:36 UTC · graphify callflow-html</p>
+</div>
+
+</div><!-- .container -->
+
+<script>
+(function () {
+  const mermaidConfig = {
+    startOnLoad: false,
+    theme: 'dark',
+    securityLevel: 'loose',
+    flowchart: { htmlLabels: true, useMaxWidth: true },
+    themeVariables: {
+      primaryColor: '#011627',
+      primaryTextColor: '#fdfffc',
+      primaryBorderColor: '#41ead4',
+      secondaryColor: '#0b090a',
+      tertiaryColor: '#034a83',
+      lineColor: '#64748b',
+      textColor: '#fdfffc',
+    }
+  };
+
+  mermaid.initialize(mermaidConfig);
+
+  function clamp(value, min, max) {
+    return Math.min(max, Math.max(min, value));
+  }
+
+  function enforceNodeWcagContrast(svg) {
+    const toLin = (c) => { const x = c / 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); };
+    const parseRgb = (s) => {
+      const m = (s || '').match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      return m ? [+m[1], +m[2], +m[3]] : null;
+    };
+    const lum = ([r, g, b]) => 0.2126 * toLin(r) + 0.7152 * toLin(g) + 0.0722 * toLin(b);
+    const ratio = (l1, l2) => (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    const lDark = lum([0, 4, 8]), lLight = lum([253, 255, 252]);
+    svg.querySelectorAll('g.node').forEach((node) => {
+      const shape = node.querySelector('rect, polygon, path, circle, ellipse');
+      if (!shape) return;
+      const rgb = parseRgb(getComputedStyle(shape).fill) || parseRgb(shape.getAttribute('fill'));
+      if (!rgb) return;
+      const lBg = lum(rgb);
+      const best = ratio(lBg, lDark) >= ratio(lBg, lLight) ? '#000408' : '#fdfffc';
+      node.querySelectorAll('.nodeLabel, span, p, small, div').forEach((el) => {
+        el.style.setProperty('color', best, 'important');
+      });
+      node.querySelectorAll('text, tspan').forEach((el) => {
+        el.style.setProperty('fill', best, 'important');
+      });
+    });
+  }
+
+  function enhanceMermaidDiagrams() {
+    document.querySelectorAll('.mermaid').forEach((container) => {
+      if (container.dataset.zoomReady === 'true') return;
+      const svg = container.querySelector('svg');
+      if (!svg) return;
+      enforceNodeWcagContrast(svg);
+
+      container.dataset.zoomReady = 'true';
+      container.classList.add('is-enhanced');
+
+      const viewport = document.createElement('div');
+      viewport.className = 'mermaid-viewport';
+      svg.parentNode.insertBefore(viewport, svg);
+      viewport.appendChild(svg);
+
+      const toolbar = document.createElement('div');
+      toolbar.className = 'mermaid-toolbar';
+      toolbar.innerHTML = [
+        '<button type="button" data-action="zoom-out" title="Zoom out">-</button>',
+        '<span class="zoom-level" data-role="level">100%</span>',
+        '<button type="button" data-action="zoom-in" title="Zoom in">+</button>',
+        '<button type="button" data-action="fit" title="Fit width">Fit</button>',
+        '<button type="button" data-action="reset" title="Reset view">Reset</button>'
+      ].join('');
+      container.insertBefore(toolbar, viewport);
+
+      const state = { scale: 1, x: 0, y: 0, dragging: false, startX: 0, startY: 0, originX: 0, originY: 0 };
+      const level = toolbar.querySelector('[data-role="level"]');
+
+      function applyTransform() {
+        svg.style.transform = `translate(${state.x}px, ${state.y}px) scale(${state.scale})`;
+        level.textContent = `${Math.round(state.scale * 100)}%`;
+      }
+
+      function zoomBy(delta) {
+        state.scale = clamp(state.scale + delta, 0.25, 3);
+        applyTransform();
+      }
+
+      function reset() {
+        state.scale = 1;
+        state.x = 0;
+        state.y = 0;
+        applyTransform();
+      }
+
+      function fitWidth() {
+        const rawWidth = svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.width
+          ? svg.viewBox.baseVal.width
+          : svg.getBoundingClientRect().width / state.scale;
+        if (!rawWidth) {
+          reset();
+          return;
+        }
+        state.scale = clamp((viewport.clientWidth - 48) / rawWidth, 0.25, 1.4);
+        state.x = 0;
+        state.y = 0;
+        applyTransform();
+      }
+
+      toolbar.addEventListener('click', (event) => {
+        const button = event.target.closest('button[data-action]');
+        if (!button) return;
+        const action = button.dataset.action;
+        if (action === 'zoom-in') zoomBy(0.15);
+        if (action === 'zoom-out') zoomBy(-0.15);
+        if (action === 'fit') fitWidth();
+        if (action === 'reset') reset();
+      });
+
+      viewport.addEventListener('wheel', (event) => {
+        if (!event.ctrlKey && !event.metaKey) return;
+        event.preventDefault();
+        zoomBy(event.deltaY < 0 ? 0.1 : -0.1);
+      }, { passive: false });
+
+      viewport.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0) return;
+        state.dragging = true;
+        state.startX = event.clientX;
+        state.startY = event.clientY;
+        state.originX = state.x;
+        state.originY = state.y;
+        viewport.classList.add('is-dragging');
+        viewport.setPointerCapture(event.pointerId);
+      });
+
+      viewport.addEventListener('pointermove', (event) => {
+        if (!state.dragging) return;
+        state.x = state.originX + event.clientX - state.startX;
+        state.y = state.originY + event.clientY - state.startY;
+        applyTransform();
+      });
+
+      function endDrag(event) {
+        if (!state.dragging) return;
+        state.dragging = false;
+        viewport.classList.remove('is-dragging');
+        if (viewport.hasPointerCapture(event.pointerId)) {
+          viewport.releasePointerCapture(event.pointerId);
+        }
+      }
+
+      viewport.addEventListener('pointerup', endDrag);
+      viewport.addEventListener('pointercancel', endDrag);
+      applyTransform();
+    });
+  }
+
+  function renderMermaid() {
+    const result = mermaid.run
+      ? mermaid.run({ querySelector: '.mermaid' })
+      : Promise.resolve();
+    Promise.resolve(result)
+      .then(enhanceMermaidDiagrams)
+      .catch((error) => {
+        console.error('Mermaid render failed:', error);
+        enhanceMermaidDiagrams();
+      });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', renderMermaid);
+  } else {
+    renderMermaid();
+  }
+})();
+</script>
+
+</body>
+</html>

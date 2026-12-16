@@ -1,0 +1,27 @@
+# Dependencies & Build Artifacts
+node_modules/
+.turbo/
+dist/
+build/
+.venv/
+__pycache__/
+*.pyc
+target/
+src-tauri/gen/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+
+# Logs, Temp & Local Data
+logs/
+*.log
+.pytest_cache/
+.vitest/
+playwright-report/
+test-results/
+tmp/
+.firecrawl/

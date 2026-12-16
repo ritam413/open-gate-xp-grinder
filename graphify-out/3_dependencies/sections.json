@@ -1,0 +1,23 @@
+[
+  {
+    "id": "sec-0",
+    "name": "Backend & Worker DAG",
+    "communities": [
+      0
+    ]
+  },
+  {
+    "id": "sec-1",
+    "name": "App Core, State & Shell",
+    "communities": [
+      1
+    ]
+  },
+  {
+    "id": "sec-2",
+    "name": "UI & Feature Packages",
+    "communities": [
+      2
+    ]
+  }
+]
