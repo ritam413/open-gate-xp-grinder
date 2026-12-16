@@ -8,13 +8,19 @@ A cross-platform gamified GATE CSE study RPG (modeled after *The Forge* mechanic
 - **Milestone 2:** Android `.apk` (Tauri NDK + `tauri-plugin-auth-session` Chrome Custom Tabs) + optional `HKUDS/DeepTutor` (`:8001` profile).
 
 ## Architecture & Submodule Boundaries
-Strict Turborepo workspace monorepo (`apps/tauri-app`, `packages/*`) + Domain-Layered FastAPI (`services/worker-api`) + Separate Worker Process (`python -m app.jobs.worker`).
+Strict Turborepo workspace monorepo (`pnpm@12.29.0` + `turbo@2.11.14`, `apps/*`, `packages/*`) + Domain-Layered FastAPI (`services/worker-api`) + Separate Worker Process (`python -m app.jobs.worker`).
 - **Frontend Packages:**
-  - `@gate/assets` (bundled offline WOFF2 fonts `Space Grotesk`/`Inter`/`JetBrains Mono`/`KaTeX`, SVG icons, instant SFX + CDN/Storage cache for heavy boss art)
-  - `@gate/ui` (design tokens, KaTeX renderer, Framer Motion springs, `canvas-confetti`)
-  - `@gate/rpg-engine` (pure XP curve `100*L^2`, rank ladder, GATE CSE subject-to-attribute map, Boss damage math)
-  - `@gate/api-client` (Supabase PKCE client, `fetch`-SSE with 25s keepalive, multipart upload)
-  - `@gate/telemetry` (`@sentry/react` with regex PII scrubber, `posthog-js`)
+  - `@gate/assets` *(pending Stage 5/6)* (bundled offline WOFF2 fonts `Space Grotesk`/`Inter`/`JetBrains Mono`/`KaTeX`, SVG icons, instant SFX + CDN/Storage cache for heavy boss art)
+  - `@gate/ui` *(implemented in Stage 1)* (Fiery Ocean design tokens, `AttributeChip`, `RankBadge`, `XpBar`, `BossHpBar`; later KaTeX renderer, Framer Motion springs, `canvas-confetti`)
+  - `@gate/rpg-engine` *(implemented in Stage 1)* (pure TypeScript XP curve `100*L^2`, rank ladder, GATE CSE subject-to-attribute map, preview Boss damage math, tolerance-safe `gradeNatAnswer`)
+  - `@gate/stage1-playground` (`apps/stage1-playground`) — lightweight Vite preview app (`pnpm dev:stage1`) for Stage 1 visual verification
+  - `@gate/api-client` *(pending Stage 5)* (Supabase PKCE client, `fetch`-SSE with 25s keepalive, multipart upload)
+  - `@gate/telemetry` *(pending Stage 5)* (`@sentry/react` with regex PII scrubber, `posthog-js`)
+
+## Delivery & Learning Cadence (User Preference)
+- **Component-wise build:** Build one stage at a time (`Stage 1 -> 7`) without dumping unrequested downstream stages.
+- **Stage boundary gate:** Fast build per stage with TDD + automated verification (`pnpm test` / `pytest`), followed by a clear file walkthrough and 2–3 conceptual checkpoint questions before unlocking the next stage.
+- **Port vs Clone:** Do NOT clone `ycianno/the-forge` (Express + `better-sqlite3` + vanilla DOM); port only its game formulas cleanly into `@gate/rpg-engine`.
 - **Client State Triad (Zero-Jitter Rule):**
   - **TanStack Query v5** (+ persisted `tauri-plugin-store` offline mutation queue): remote server truth & optimistic mutations (`scope: { id: 'attempts' }`).
   - **Zustand**: ephemeral 60fps UI state (`solveTimer`, `soundEnabled`, `confettiQueue`, `activeTheme`).

@@ -1,0 +1,31 @@
+:root {
+  --gate-void-bg: #0b090a;
+  --gate-surface-ink: #011627;
+  --gate-surface-deep: #010d18;
+  --gate-border-subtle: #034a83;
+  --gate-text-primary: #fdfffc;
+  --gate-text-muted: #a4d5fd;
+  --gate-turquoise: #41ead4;
+  --gate-amber-glow: #ff9f1c;
+  --gate-cobalt: #067ddf;
+  --gate-strawberry-red: #f71735;
+  --gate-emerald: #43ca00;
+  --gate-ease-snappy: cubic-bezier(0.23, 1, 0.32, 1);
+  --gate-radius-card: 12px;
+  --gate-radius-pill: 999px;
+}
+
+.gate-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.gate-card {
+  background: var(--gate-surface-ink);
+  border: 1px solid var(--gate-border-subtle);
+  border-radius: var(--gate-radius-card);
+  color: var(--gate-text-primary);
+}
+
+.gate-fill-transition {
+  transition: width 220ms var(--gate-ease-snappy);
+}
