@@ -436,9 +436,44 @@ Docs & Diagrams (`diagrams.md`, `system_overview.html`, `README.md`, `features_i
 
 ### Remaining Work
 
-- Stage 2–4 changes remain uncommitted in git (only initial docs and Stage 1 are committed).
 - Optional Stage 4 review/checkpoint Q&A, missing Task 0 infra (`docker-compose.yml`, `.env.example`, `colab/`, `apps/desktop-mobile/`), and Stage 5+ implementation (`Task 5–8`).
 
 ### Next Agent Instructions
 
-1. Confirm with the user whether to commit Stages 2–4 + doc sync, complete the Stage 4 checkpoint Q&A, or scaffold Task 0 + Stage 5 (`docker-compose.yml`, `.env.example`, `colab/`, `apps/desktop-mobile/` Tauri 2.0 shell).
+1. Complete the Stage 4 checkpoint Q&A or scaffold Task 0 + Stage 5 (`docker-compose.yml`, `.env.example`, `colab/`, `apps/desktop-mobile/` Tauri 2.0 shell).
+
+
+## 2026-12-21 — Pushed Stages 1–4 to GitHub (`origin/main`)
+
+### Objective
+
+Commit all uncommitted Stage 1–4 work and docs in clean stage-based commits with humanized messages, add the GitHub remote, rename the default branch to `main`, and push.
+
+### Changes Made
+
+- Created four stage-based commits on top of `c47ee89` and `114c848`:
+  - `af0823a` `refactor(stage1): split forgeMath helpers and add inline docs`
+  - `e754f1d` `feat(stage2): add Supabase schema, RLS policies, and RPG RPCs`
+  - `e22ea14` `feat(stage3-4): add FastAPI worker, Whisper pipeline, and job runner`
+  - `02bd76c` `docs: sync README, architecture maps, graphify links, and memory files`
+- Added remote `origin` (`https://github.com/ritam413/open-gate-xp-grinder.git`), renamed `master` to `main`, and pushed (`git push -u origin main`).
+- Left empty `.vscode/settings.json` (`{}`) untracked.
+
+### Verification
+
+- `git push -u origin main` -> PASS (`* [new branch] main -> main`, tracking `origin/main`).
+
+### Current State
+
+Stages 1 through 4, tests, README, `AGENTS.md`, architecture maps, and project memory files are committed and pushed to `origin/main`.
+
+### Remaining Work
+
+- Optional Stage 4 review/checkpoint Q&A.
+- Task 0 infra (`docker-compose.yml`, `.env.example`, `colab/gate_whisper_batch.ipynb`) and Stage 5–7 implementation (`apps/desktop-mobile/` Tauri 2.0 shell, PKCE auth, State Triad, Solve Arena).
+- M2 Android `.apk` and optional DeepTutor profile.
+
+### Next Agent Instructions
+
+1. Ask the user whether to run the Stage 4 checkpoint Q&A or start Task 0 + Stage 5.
+2. Note missing local tools on `PATH` before live desktop/Docker/YouTube runs: `cargo`/`rustc`, `docker`, and `yt-dlp` (`ffmpeg` is installed).
