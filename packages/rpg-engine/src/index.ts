@@ -1,3 +1,7 @@
+/**
+ * @file Public barrel export for `@gate/rpg-engine`.
+ * Exposes pure TypeScript RPG math formulas and domain types.
+ */
 export type {
   AttemptRating,
   AttemptRewardInput,
@@ -8,10 +12,7 @@ export type {
   RankTitle,
 } from "./types.js";
 
-export {
-  calculateAttemptRewards,
-  calculateLevelAndRank,
-  gradeNatAnswer,
-  mapSubjectToAttribute,
-  xpForLevel,
-} from "./forgeMath.js";
+export { calculateLevelAndRank, xpForLevel } from "./progression.js";
+export { mapSubjectToAttribute } from "./subjectMapper.js";
+export { calculateAttemptRewards } from "./rewardPreview.js";
+export { gradeNatAnswer } from "./natGrader.js";

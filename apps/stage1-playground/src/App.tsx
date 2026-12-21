@@ -1,3 +1,7 @@
+/**
+ * @file Ephemeral local Vite sandbox for visually verifying Stage 1 math and UI primitives together.
+ * Uses local React `useState` only, with no Supabase or FastAPI persistence.
+ */
 import { useState, type CSSProperties } from "react";
 import {
   calculateAttemptRewards,
@@ -17,6 +21,11 @@ const SUBJECTS = [
 
 const BOSS_HP_MAX = 300;
 
+/**
+ * Interactive Stage 1 sandbox wiring `@gate/rpg-engine` preview math to `@gate/ui` components.
+ *
+ * @returns Root sandbox page element.
+ */
 export function App() {
   const [totalXp, setTotalXp] = useState(2350);
   const [comboCount, setComboCount] = useState(2);
@@ -26,8 +35,10 @@ export function App() {
   const [lastLog, setLastLog] = useState("Solve the sample GATE NAT question on paper, then apply an attempt.");
 
   const currentAttribute = mapSubjectToAttribute(subject);
+  // Sample question expects 3 states (binary mod-3 DFA) within standard 0.01 NAT tolerance.
   const natResult = gradeNatAnswer(natInput, 3, 0.01);
 
+  /** Simulates one self-graded attempt using fixed quest XP (`120`) and solve time (`95s`). */
   function applyRating(rating: AttemptRating) {
     const reward = calculateAttemptRewards({
       rating,
@@ -67,9 +78,10 @@ export function App() {
         gap: "18px",
       }}
     >
+      {/* Page header / top bar: eyebrow uses turquoise; main H1 inherits primary page text color from index.html */}
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
         <div>
-          <div style={{ fontSize: "12px", color: FIERY_OCEAN_COLORS.turquoise, fontWeight: 700, letterSpacing: "0.08em" }}>
+          <div style={{ fontSize: "12px", color: FIERY_OCEAN_COLORS.turquoise, fontWeight: 700, letterSpacing: "0.08em" }}> {/* Changing turquoise updates the top header eyebrow text color */}
             STAGE 1 SANDBOX · PURE ENGINE + FIERY OCEAN UI
           </div>
           <h1 style={{ margin: "4px 0 0", fontSize: "24px", fontWeight: 800 }}>GATE XP Farmer</h1>
@@ -87,9 +99,10 @@ export function App() {
         hpMax={BOSS_HP_MAX}
       />
 
+      {/* Question box container: background and border come from .gate-card in packages/ui/src/tokens.css */}
       <section className="gate-card" style={{ padding: "18px", display: "flex", flexDirection: "column", gap: "14px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px" }}>
-          <label htmlFor="subject-select" style={{ fontSize: "13px", color: FIERY_OCEAN_COLORS.textMuted, fontWeight: 600 }}>
+          <label htmlFor="subject-select" style={{ fontSize: "13px", color: FIERY_OCEAN_COLORS.textMuted, fontWeight: 600 }}> {/* Changing textMuted updates the subject label text color */}
             GATE Subject
             <select
               id="subject-select"
@@ -99,9 +112,9 @@ export function App() {
                 marginLeft: "10px",
                 padding: "6px 10px",
                 borderRadius: "8px",
-                backgroundColor: FIERY_OCEAN_COLORS.surfaceDeep,
-                color: FIERY_OCEAN_COLORS.textPrimary,
-                border: `1px solid ${FIERY_OCEAN_COLORS.borderSubtle}`,
+                backgroundColor: FIERY_OCEAN_COLORS.surfaceDeep, // Changing surfaceDeep updates the subject dropdown box background
+                color: FIERY_OCEAN_COLORS.textPrimary, // Changing textPrimary updates the selected subject text color
+                border: `1px solid ${FIERY_OCEAN_COLORS.borderSubtle}`, // Changing borderSubtle updates the dropdown box border
               }}
             >
               {SUBJECTS.map((item) => (
@@ -114,7 +127,7 @@ export function App() {
           <AttributeChip attribute={currentAttribute} emphasized={currentAttribute === "Mind"} />
         </div>
 
-        <p style={{ margin: 0, lineHeight: 1.5, color: FIERY_OCEAN_COLORS.textPrimary }}>
+        <p style={{ margin: 0, lineHeight: 1.5, color: FIERY_OCEAN_COLORS.textPrimary }}> {/* Changing textPrimary updates the question prompt text color */}
           <strong>Paper NAT Gate:</strong> What is the minimum number of states in a DFA over{" "}
           <code>{"{0, 1}"}</code> accepting binary strings divisible by 3?
         </p>
@@ -129,11 +142,12 @@ export function App() {
               flex: "1 1 220px",
               padding: "9px 12px",
               borderRadius: "8px",
-              backgroundColor: FIERY_OCEAN_COLORS.surfaceDeep,
-              color: FIERY_OCEAN_COLORS.textPrimary,
-              border: `1px solid ${FIERY_OCEAN_COLORS.borderSubtle}`,
+              backgroundColor: FIERY_OCEAN_COLORS.surfaceDeep, // Changing surfaceDeep updates the NAT answer input box background
+              color: FIERY_OCEAN_COLORS.textPrimary, // Changing textPrimary updates the typed answer text color
+              border: `1px solid ${FIERY_OCEAN_COLORS.borderSubtle}`, // Changing borderSubtle updates the NAT input box border
             }}
           />
+          {/* Changing emerald updates exact-match feedback text color; changing textMuted updates pending/delta feedback text color */}
           <span style={{ fontSize: "13px", color: natResult.isCorrect ? FIERY_OCEAN_COLORS.emerald : FIERY_OCEAN_COLORS.textMuted }}>
             {natInput.trim() === ""
               ? "Waiting for paper answer..."
@@ -149,20 +163,23 @@ export function App() {
           <button
             type="button"
             onClick={() => applyRating("easy")}
-            style={{ ...buttonBase, backgroundColor: FIERY_OCEAN_COLORS.turquoise, color: "#0b090a" }}
+            // Changing turquoise updates Easy button background; changing voidBg updates Easy button text color
+            style={{ ...buttonBase, backgroundColor: FIERY_OCEAN_COLORS.turquoise, color: FIERY_OCEAN_COLORS.voidBg }}
           >
             Rate Easy (+XP · 1.5x Boss)
           </button>
           <button
             type="button"
             onClick={() => applyRating("hard")}
-            style={{ ...buttonBase, backgroundColor: FIERY_OCEAN_COLORS.amberGlow, color: "#0b090a" }}
+            // Changing amberGlow updates Hard button background; changing voidBg updates Hard button text color
+            style={{ ...buttonBase, backgroundColor: FIERY_OCEAN_COLORS.amberGlow, color: FIERY_OCEAN_COLORS.voidBg }}
           >
             Rate Hard (+75% XP · 1.0x Boss)
           </button>
           <button
             type="button"
             onClick={() => applyRating("failed")}
+            // Changing crimsonDeep updates Failed button background; changing textPrimary updates Failed button text color
             style={{ ...buttonBase, backgroundColor: FIERY_OCEAN_COLORS.crimsonDeep, color: FIERY_OCEAN_COLORS.textPrimary }}
           >
             Rate Failed (0 XP)
@@ -178,16 +195,16 @@ export function App() {
             }}
             style={{
               ...buttonBase,
-              backgroundColor: FIERY_OCEAN_COLORS.surfaceDeep,
-              color: FIERY_OCEAN_COLORS.textMuted,
-              borderColor: FIERY_OCEAN_COLORS.borderSubtle,
+              backgroundColor: FIERY_OCEAN_COLORS.surfaceDeep, // Changing surfaceDeep updates Reset button box background
+              color: FIERY_OCEAN_COLORS.textMuted, // Changing textMuted updates Reset button text color
+              borderColor: FIERY_OCEAN_COLORS.borderSubtle, // Changing borderSubtle updates Reset button border color
             }}
           >
             Reset
           </button>
         </div>
 
-        <div style={{ fontSize: "13px", color: FIERY_OCEAN_COLORS.textMuted }} role="status">
+        <div style={{ fontSize: "13px", color: FIERY_OCEAN_COLORS.textMuted }} role="status"> {/* Changing textMuted updates the action log text color */}
           {lastLog}
         </div>
       </section>

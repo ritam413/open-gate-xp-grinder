@@ -1,3 +1,6 @@
+/**
+ * @file Unit tests verifying `@gate/rpg-engine` XP curve, rank ladder, attribute mapping, boss damage, and NAT tolerance rules.
+ */
 import { describe, expect, it } from "vitest";
 import {
   xpForLevel,

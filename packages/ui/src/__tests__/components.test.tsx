@@ -1,3 +1,6 @@
+/**
+ * @file Component tests verifying `@gate/ui` Stage 1 primitives (`RankBadge`, `XpBar`, `BossHpBar`) render expected ARIA attributes and state transitions.
+ */
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { BossHpBar, RankBadge, XpBar } from "../index.js";
