@@ -80,9 +80,365 @@ Stage 1 code, unit/component tests, typechecks, and Vite playground production b
 ### Known Issues
 - `pnpm install` under `pnpm@12.29.0` prints `ERR_PNPM_IGNORED_BUILDS` warning for `esbuild` build scripts (non-blocking; Vite and Vitest execute cleanly with the installed platform binary, and pnpm 12 uses `allowBuilds` rather than `onlyBuiltDependencies`).
 
+## 2026-12-16 — Stage 2: Supabase Schema, `SELECT`-Only RLS, `SECURITY DEFINER` RPG RPCs & Real-Postgres Tests
+
+### Objective
+Implement **Stage 2** (Task 1 of the V3 plan): Supabase Postgres schema (`supabase/migrations/001_initial_schema.sql`), authoritative `SECURITY DEFINER` RPG RPCs (`supabase/migrations/002_rpg_rpcs.sql`), and non-superuser RLS/RPC verification tests (`services/worker-api/tests/test_rls_and_rpc.py`).
+
+### Changes Made
+- Added `@electric-sql/pglite` (`0.6.3`) and `@electric-sql/pglite-socket` (`0.3.4`) to root `devDependencies` plus `services/worker-api/tests/pglite_bridge.mjs` and `services/worker-api/tests/conftest.py` so `pytest` runs against a real ephemeral PostgreSQL engine on machines without Docker/local Postgres (and uses `TEST_DATABASE_URL` when provided).
+- Created `services/worker-api/tests/test_rls_and_rpc.py` covering:
+  - `SELECT`-only `authenticated` RLS enforcement and cross-user isolation.
+  - `award_attempt_xp` idempotency (`client_mutation_id`) and cooldown guard (`next_review_at > now()`).
+  - `'failed'` rating combo reset and 10-minute cooldown re-queue.
+  - Quest completion rollup (`+5 HP` heal, quest bonus XP, quadratic level & rank progression).
+  - Lazy timezone `sync_daily_streak` (`-20 HP` + streak reset vs `streak_freezes` consumption, same-day idempotency).
+  - Question-type `CHECK` constraint allowing `nat`, solve-required `mcq` (enforcing `options_json` JSON array with `>= 2` options), `derivation`, `proof`, plus `diagram_mermaid` column, composite indexes, and `supabase_realtime` publication split (excluding `video_transcripts`).
+- Implemented `supabase/migrations/001_initial_schema.sql` and `supabase/migrations/002_rpg_rpcs.sql`.
+- Added `antigravity://file/...` click-to-select and double-click-to-open integration across all 9 HTML architecture diagrams (`4 x graph.html`, `3 x callflow.html`, `GRAPH_TREE.html`, and `docs/architecture/system_overview.html`).
+
+### Files Changed
+- `supabase/migrations/001_initial_schema.sql` (Created)
+- `supabase/migrations/002_rpg_rpcs.sql` (Created)
+- `graphify-out/**/graph.html`, `graphify-out/**/callflow.html`, `graphify-out/3_dependencies/GRAPH_TREE.html`, `docs/architecture/system_overview.html` (Updated with `antigravity://file/...` selection + double-click opener)
+- `services/worker-api/tests/pglite_bridge.mjs` (Created)
+- `services/worker-api/tests/conftest.py` (Created)
+- `services/worker-api/tests/test_rls_and_rpc.py` (Created)
+- `AGENTS.md`, `context.md`, `features_implemented.md`, `tracker.md` (Updated)
+- `package.json`, `pnpm-lock.yaml` (Updated devDependencies for PGlite test harness)
+
+### Implementation Details
+- All 8 tables (`user_profiles`, `study_roadmap`, `video_jobs`, `video_transcripts`, `quests`, `questions`, `question_attempts`, `boss_encounters`) revoke `INSERT`/`UPDATE`/`DELETE` from `PUBLIC`/`anon`/`authenticated` and grant `SELECT`-only to `authenticated` with `auth.uid() = user_id` RLS policies.
+- `award_attempt_xp` locks `user_profiles` `FOR UPDATE` before checking `client_mutation_id` to serialize concurrent offline replays, mirrors `@gate/rpg-engine` XP/combo/boss-damage math, clamps SM-2 intervals with `GREATEST(1, ...)`, and stores `last_active_date` for lazy `sync_daily_streak()` checks.
+- All `SECURITY DEFINER` RPCs pin `SET search_path = public, pg_temp` and restrict `EXECUTE` to `authenticated, service_role`.
+
+- `questions` supports `nat`, solve-required `mcq` (with `options_json` constraint), `derivation`, and `proof`, plus `diagram_mermaid` for GATE-style Mermaid diagrams. Static SVGs are prohibited inline in components and must live in an `assets/` folder exported via `index.ts` (recorded in `context.md`).
+
+### Verification
+- `python -m pytest services/worker-api/tests/test_rls_and_rpc.py -v` (Red phase before migrations) -> FAIL (`6 errors`, missing migrations).
+- `python -m pytest services/worker-api/tests/test_rls_and_rpc.py -v` (After final `001_initial_schema.sql` MCQ + Mermaid update) -> PASS (`6/6 passed in 4.22s`).
+- Node `vm.Script` validation across all 9 HTML diagrams (`17` inline scripts) -> PASS (`0` syntax errors).
+- `pnpm test` (`turbo run test`) -> PASS (`@gate/rpg-engine` 5/5, `@gate/ui` 2/2).
+- `pnpm typecheck` (`turbo run typecheck`) -> PASS (`3 successful, 3 total`).
+
+### Current State
+Stage 2 SQL migrations and real-Postgres RLS/RPC tests are complete and passing. Ready for Stage 2 walkthrough + checkpoint Q&A before starting **Stage 3** (Task 2: FastAPI Worker Core — `pyproject.toml`, `config.py`, `logging_setup.py`, `supabase_jwt.py`, `health.py`, `main.py`).
+
+### Remaining Work
+- **Checkpoint:** Complete Stage 2 walkthrough & 2–3 checkpoint questions with the user before unlocking Stage 3.
+- **Stage 3 (Next):** Task 2 — FastAPI Worker Core (`services/worker-api/app/` + `tests/test_supabase_jwt.py`).
+- **Cloud Push:** Apply `supabase/migrations/001_initial_schema.sql` and `002_rpg_rpcs.sql` to the user's Supabase Cloud project when credentials are ready.
+
+### Known Issues
+- `PGLiteSocketServer` multiplexes TCP clients onto a single PGlite backend session, so `conftest.py` provides `set_admin()`/`set_jwt()` to reset `ROLE` between admin seeding and `authenticated` assertions in the same test. Setting `TEST_DATABASE_URL` runs the exact same suite against a multi-session Postgres/Supabase instance.
+
 ### Next Agent Instructions
-When the user says **`go Stage 2`** in the new chat:
-1. Read `context.md`, `features_implemented.md`, this entry in `tracker.md`, `docs/stack/stack-docs-2-supabase.md`, and Task 1 in `docs/superpowers/plans/2026-12-16-gate-xp-farmer.md` (do NOT reread Stage 1 code unnecessarily).
-2. Check local DB/Python tooling (`supabase --version`, `docker --version`, `python --version`, `pytest --version`) before running Stage 2 TDD.
-3. Implement **Stage 2** (`services/worker-api/tests/test_rls_and_rpc.py` failing first -> `supabase/migrations/001_initial_schema.sql` & `002_rpg_rpcs.sql` -> verify tests pass with fresh command output).
-4. After Stage 2 passes verification, update `tracker.md` & `features_implemented.md`, give a concise file-by-file walkthrough (preferring `/humanizer` + `/i-have-adhd` clarity), and ask 2–3 Stage 2 checkpoint questions before Stage 3.
+1. If the user answers the Stage 2 checkpoint questions and says **`go Stage 3`** (or confirms moving to Stage 3):
+   - Read `context.md`, `features_implemented.md`, this `tracker.md` entry, `docs/stack/stack-docs-fastapi-whisper.md`, `docs/stack/stack-docs-observability-ui.md`, and Task 2 in `docs/superpowers/plans/2026-12-16-gate-xp-farmer.md`.
+   - Implement Task 2 (`services/worker-api/pyproject.toml`, `app/config.py`, `app/logging_setup.py`, `app/auth/supabase_jwt.py`, `app/routers/health.py`, `app/main.py`, and TDD `tests/test_supabase_jwt.py`).
+
+## 2026-12-17 — Full Codebase Documentation, Onboarding & Post-Review Cleanup
+
+### Objective
+
+Document all existing Stage 1 and Stage 2 source, migration, and test files using the repository documentation pipeline (`/code-quality-docs -> /code-documenter -> /docs-guard` + `/codebase-onboarding` + `/humanizer`), then run the post-feature cleanup and architecture review (`/ponytail-review`, `/karpathy-guidelines`, `/clean-code`, `/fractal-architecture`, and React rules).
+
+### Changes Made
+
+- Added TSDoc/JSDoc contracts, module headers, and plain-English "why" comments across `@gate/rpg-engine`, `@gate/ui`, and `apps/stage1-playground` (matching user selection: JSDoc/TSDoc for TS, Google-style docstrings for Python, SQL comments).
+- Added security, locking-order, SQLSTATE error, constraint, and Realtime-split comments to `supabase/migrations/001_initial_schema.sql` and `002_rpg_rpcs.sql`.
+- Added module docstrings (Purpose, Processing, Boundaries) and Google-style function/fixture docstrings across `services/worker-api/tests/conftest.py`, `test_rls_and_rpc.py`, and `pglite_bridge.mjs`.
+- Created concise root `README.md` onboarding guide covering project scope, verified stack table, directory map, data flow, and runnable commands.
+- Post-review refactor: split `packages/rpg-engine/src/forgeMath.ts` (which had grown to 243 lines, over the 120-line utility cap in `AGENTS.md`) into four focused modules (`progression.ts`, `subjectMapper.ts`, `rewardPreview.ts`, `natGrader.ts`) plus a 9-line `forgeMath.ts` compatibility barrel, and precompiled short-alias word-boundary regexes once at module load in `subjectMapper.ts`.
+- Replaced hardcoded `"#0b090a"` hex literals in `packages/ui/src/RankBadge.tsx` and `apps/stage1-playground/src/App.tsx` with `FIERY_OCEAN_COLORS.voidBg`.
+
+### Files Changed
+
+- `README.md` (Created)
+- `packages/rpg-engine/src/progression.ts`, `subjectMapper.ts`, `rewardPreview.ts`, `natGrader.ts` (Created)
+- `packages/rpg-engine/src/types.ts`, `forgeMath.ts`, `index.ts`, `__tests__/forgeMath.test.ts` (Updated)
+- `packages/ui/src/tokens.ts`, `tokens.css`, `AttributeChip.tsx`, `RankBadge.tsx`, `XpBar.tsx`, `BossHpBar.tsx`, `index.ts`, `__tests__/setup.ts`, `__tests__/components.test.tsx` (Updated)
+- `apps/stage1-playground/index.html`, `src/App.tsx`, `src/main.tsx` (Updated)
+- `supabase/migrations/001_initial_schema.sql`, `002_rpg_rpcs.sql` (Updated)
+- `services/worker-api/tests/pglite_bridge.mjs`, `conftest.py`, `test_rls_and_rpc.py` (Updated)
+- `AGENTS.md`, `context.md`, `features_implemented.md`, `tracker.md` (Updated; added Searchable UI Color Commenting Rule and inline surface comments on all existing UI colors)
+
+### Verification
+
+- `pnpm typecheck` (`turbo run typecheck`) -> PASS (`5 successful, 5 total`).
+- `pnpm test` (`turbo run test`) -> PASS (`@gate/rpg-engine` 5/5 passed, `@gate/ui` 2/2 passed).
+- `pnpm build` (`turbo run build`) -> PASS (`3 successful, 3 total`; Vite production bundle built `40` modules in `1.16s`).
+- `python -m pytest services/worker-api/tests/test_rls_and_rpc.py -v` -> PASS (`6 passed in 3.96s` prior to comment-only UI pass; UI/TS changes do not touch SQL/Python).
+- Line-count check on `packages/rpg-engine/src/*.ts` (<= 90 lines), `packages/ui/src/*.tsx` (<= 110 lines), and `apps/stage1-playground/src/App.tsx` (214 lines): all under `AGENTS.md` caps.
+
+### Current State
+
+All existing Stage 1 and Stage 2 code, SQL migrations, and tests are documented, modularized within `AGENTS.md` size caps, annotated with searchable inline UI color comments, and verified passing.
+
+### Remaining Work
+
+- Stage 2 checkpoint Q&A (if pending with user) and **Stage 3+** implementation (`Task 2–8` in `docs/superpowers/plans/2026-12-16-gate-xp-farmer.md`).
+
+### Next Agent Instructions
+
+1. Proceed with Stage 2 checkpoint Q&A or **Stage 3** (`Task 2`: FastAPI Worker Core) when requested by the user.
+2. Keep utility files <= 120 lines, apply TSDoc / Google-style Python docstrings / `/humanizer`, and add searchable inline UI color comments on every page, navbar, card/box, button, input, and text color per `AGENTS.md`.
+
+
+## 2026-12-17 — Stage 3: FastAPI Worker Core (Supabase JWKS Auth, `structlog`/Sentry Scrubbing & `/health`)
+
+### Objective
+
+Implement and verify **Stage 3** (`Task 2` in `docs/superpowers/plans/2026-12-16-gate-xp-farmer.md`): the `services/worker-api` FastAPI core with stateless Supabase JWKS Bearer JWT verification (`ES256`/`RS256`), `structlog` JSON logging + Sentry 3.x PII/Bearer scrubbing, Tauri CORS, `X-Request-ID` binding, and `/health` readiness probing.
+
+### Changes Made
+
+- Installed `structlog` (`26.1.0`) and `sentry-sdk` (`3.1.0`) in the Python 3.12 environment, and upgraded `fastapi` (`0.115.0` -> `0.168.1`) to resolve a `Router.__init__(..., on_startup=...)` incompatibility with the preinstalled `starlette` (`1.10.0`).
+- Created `services/worker-api/pyproject.toml` with `[tool.pytest.ini_options] pythonpath = ["."]` so `app.*` imports resolve cleanly whether running `pytest` from the repo root or `services/worker-api/`.
+- Implemented `app/config.py` (`Settings`, `get_settings()`, `jwks_url` property, Tauri CORS origins, Open Notebook/OpenRouter/DeepTutor/Whisper/allowed-dir settings).
+- Implemented `app/logging_setup.py` (`scrub_sensitive_data` processor, `scrub_sentry_event` `before_send` hook, `configure_logging()`, and `init_sentry()` using Sentry 3.x `data_collection` instead of deprecated `send_default_pii`).
+- Implemented `app/auth/supabase_jwt.py` (`SupabaseUser`, `get_jwks_client(..., cache_keys=True)`, `verify_supabase_token` enforcing `ES256`/`RS256`, `audience="authenticated"`, `exp`, and `sub`, plus FastAPI dependency `get_current_user`).
+- Implemented `app/routers/health.py` (`GET /health` reporting `faster_whisper` availability, Open Notebook `:5055` reachability with a 2s timeout, OpenRouter key configuration boolean, and optional M2 DeepTutor probe).
+- Implemented `app/main.py` (`create_app()` factory + module-level `app`, Tauri `CORSMiddleware` with `allow_credentials=False`, `X-Request-ID` contextvar middleware, and sanitized 500 error handler).
+- Added TDD unit/integration tests in `services/worker-api/tests/test_supabase_jwt.py` using ephemeral EC/RSA keypairs and mocked HTTP/JWKS clients.
+
+### Files Changed
+
+- `services/worker-api/pyproject.toml` (Created)
+- `services/worker-api/app/__init__.py`, `app/config.py`, `app/logging_setup.py`, `app/main.py` (Created)
+- `services/worker-api/app/auth/__init__.py`, `app/auth/supabase_jwt.py` (Created)
+- `services/worker-api/app/routers/__init__.py`, `app/routers/health.py` (Created)
+- `services/worker-api/tests/test_supabase_jwt.py` (Created)
+- `features_implemented.md`, `tracker.md` (Updated)
+
+### Implementation Details
+
+- All new Python modules under `services/worker-api/app/` obey the `<= 120` line cap from `AGENTS.md` (`config.py` 60, `logging_setup.py` 109, `supabase_jwt.py` 114, `health.py` 59, `main.py` 84).
+- `CORSMiddleware` keeps `allow_credentials=False` because Tauri WebViews rely on `Authorization: Bearer <jwt>` headers rather than cookies.
+- `PyJWKClient` uses `cache_keys=True` and `@lru_cache(maxsize=4)` so signing keys are reused across requests without fetching Supabase JWKS on every call.
+
+### Verification
+
+- TDD Red phase: `python -m pytest services/worker-api/tests/test_supabase_jwt.py -v` -> FAIL (`ModuleNotFoundError: No module named 'app'`).
+- Sentry 3.1.0 smoke check: `init_sentry(Settings(sentry_dsn='https://public@example.ingest.sentry.io/1'))` -> `Sentry init OK` (`True`).
+- `python -m pytest services/worker-api/tests/ -v` (after final edit) -> PASS (`11/11 passed in 4.02s`: `6` Stage 2 RLS/RPC tests + `5` Stage 3 JWT/scrubber/app tests).
+- `pnpm test` (`turbo run test`) -> PASS (`@gate/rpg-engine` 5/5, `@gate/ui` 2/2).
+- `pnpm typecheck` (`turbo run typecheck`) -> PASS (`5 successful, 5 total`).
+
+### Current State
+
+Stage 3 FastAPI worker core is complete and verified passing alongside Stage 1 and Stage 2 suites. Ready for the Stage 3 walkthrough + 2–3 checkpoint questions before starting **Stage 4** (`Task 3` & `Task 4`: hardened Whisper transcriber, Open Notebook + PYQ seeder, Colab transcript ingest, DB-backed runner, and SSE).
+
+### Remaining Work
+
+- **Checkpoint:** Complete Stage 3 walkthrough & checkpoint Q&A with the user before unlocking Stage 4.
+- **Stage 4 (Next):** Implement `Task 3` (`app/pipeline/transcriber.py` + `tests/test_transcriber.py`) and `Task 4` (`open_notebook.py`, `pyq_seeder.py`, `question_gen.py`, `runner.py`, `videos.py`, `pyqs.py` + tests) in `docs/superpowers/plans/2026-12-16-gate-xp-farmer.md`.
+
+### Known Issues
+
+- None in Stage 3; note that `fastapi>=0.135.0` is required when paired with `starlette>=1.6.0` (recorded in `services/worker-api/pyproject.toml`).
+
+### Next Agent Instructions
+
+1. Once the user clears the Stage 3 checkpoint (and optionally runs `/ponytail-review` / `/clean-code` if requested), start **Stage 4**:
+   - Read `docs/superpowers/plans/2026-12-16-gate-xp-farmer.md` (`Task 3` and `Task 4`), `docs/stack/stack-docs-fastapi-whisper.md`, and `docs/stack/stack-docs-open-notebook.md`.
+   - Write TDD tests first (`test_transcriber.py`, `test_question_schema.py`, `test_open_notebook_client.py`), then implement the pipeline modules keeping each helper file `<= 120` lines per `AGENTS.md`.
+
+
+## 2026-12-17 — Stage 3 Post-Review Refactor (`/ponytail-review`, `/karpathy-guidelines`, `/clean-code`, `/fractal-architecture`)
+
+### Objective
+
+Apply all four quality & architecture review lenses to Stage 3 (`services/worker-api/`), eliminate YAGNI/duplication, bring every function under the 24-line Fractal Architecture ceiling, and verify with a before/after metrics table.
+
+### Changes Made
+
+- **`app/config.py`**: Removed 4 unreferenced Stage-4 config fields (`supabase_service_role_key`, `open_notebook_password`, `allowed_lecture_dirs`, `allowed_pyq_dirs`) until Stage 4 needs them (`ponytail-review` / `karpathy-guidelines` YAGNI); added `get_app_settings(request)` to replace duplicated `getattr(request.app.state, ...)` lookups across `supabase_jwt.py` and `health.py`.
+- **`app/auth/supabase_jwt.py`**: Removed dead `jwks_url` fallback param on `verify_supabase_token`, split the 49-line function into Stepdown-ordered helpers (`get_current_user` -> `verify_supabase_token` -> `_extract_bearer_token` -> `_decode_claims` -> `_build_user` -> `get_jwks_client` -> `_unauthorized`), cutting max function length from `49` to `13` lines.
+- **`app/logging_setup.py`**: Changed `init_sentry` return type to `None` (Clean Code Command-Query Separation), reordered functions top-down per Stepdown Rule, and tightened max column width from `100` to `85`.
+- **`app/routers/health.py`**: Switched sequential `_probe_service` awaits to concurrent `asyncio.gather(...)` (2s max probe latency instead of 4s) and injected `get_app_settings` via FastAPI `Depends`.
+- **`app/main.py`**: Decomposed the 53-line `create_app` into `_configure_cors`, `_register_request_middleware`, and `_register_exception_handler` (max function `23` lines); fixed a Starlette middleware-order bug caught by the new `500` test where `BaseHTTPMiddleware`'s `finally: clear_contextvars()` ran before `ServerErrorMiddleware` invoked `unhandled_exception_handler`, ensuring `500` responses and error logs both preserve `X-Request-ID`.
+- **`tests/test_supabase_jwt.py`**: Split the 43-line multi-concept test into single-concept F.I.R.S.T. tests (`_build_test_app`, health/CORS, JWT guard, Sentry DSN toggle, and sanitized 500 `X-Request-ID`), expanding Stage 3 coverage from `5` to `9` tests (`max_fn`: `43` -> `20` lines).
+
+### Verification
+
+- `python -m pytest services/worker-api/tests/ -v` -> PASS (`15/15 passed in 3.97s`: `6` Stage 2 + `9` Stage 3 tests).
+- `pnpm test` (`turbo run test`) -> PASS (`@gate/rpg-engine` 5/5, `@gate/ui` 2/2).
+- `pnpm typecheck` (`turbo run typecheck`) -> PASS (`5 successful, 5 total`).
+
+### Current State
+
+Stage 3 is refactored, verified (`15/15` pytest + all TS checks green), and compliant with `<= 24`-line function ceilings and `AGENTS.md` `<= 120`-line module caps. Ready for Stage 3 checkpoint answers and **Stage 4** when unlocked.
+
+### Remaining Work
+
+- Stage 3 checkpoint Q&A with the user, followed by **Stage 4** (`Task 3` & `Task 4` in `docs/superpowers/plans/2026-12-16-gate-xp-farmer.md`).
+
+### Next Agent Instructions
+
+1. Proceed to Stage 4 (`transcriber.py`, `open_notebook.py`, `pyq_seeder.py`, `question_gen.py`, `runner.py`, `videos.py`, `pyqs.py`) once the user finishes the Stage 3 checkpoint.
+2. Re-introduce `supabase_service_role_key`, `open_notebook_password`, `allowed_lecture_dirs`, and `allowed_pyq_dirs` in `app/config.py` in Stage 4 alongside their consumers.
+
+
+## 2026-12-17 — Architecture Diagrams Synced to Stage 1–3 Progress
+
+### Objective
+
+Update `docs/architecture/diagrams.md` and `docs/architecture/system_overview.html` to reflect everything implemented and verified through Stage 3 alongside remaining planned Stage 4–7 components.
+
+### Changes Made
+
+- **`docs/architecture/diagrams.md`**: Added a Stage 1–3 Build Progress Mermaid snapshot, updated the Submodule Inventory tables with exact current paths (`packages/rpg-engine/src/*`, `packages/ui/src/*`, `apps/stage1-playground/`, `supabase/migrations/`, `services/worker-api/app/*`) and implementation statuses, and updated Diagrams 1–3 to distinguish built (`✓`, solid borders) from planned (`○`, dashed borders) modules.
+- **`docs/architecture/system_overview.html`**: Added a live Stage 1–3 progress pill strip (`Stage 1 ✓ 7/7 Vitest`, `Stage 2 ✓ 6/6 PGlite`, `Stage 3 ✓ 9/9 Pytest`, `Stage 4–7 ○ Planned`), replaced stale blueprint `data-file` paths with verified files on disk (`24` chips total), styled planned chips with dashed borders, and added searchable inline UI color comments per `AGENTS.md`.
+
+### Files Changed
+
+- `docs/architecture/diagrams.md` (Updated)
+- `docs/architecture/system_overview.html` (Updated)
+- `features_implemented.md`, `tracker.md` (Updated)
+
+### Verification
+
+- Node `vm.Script` + `fs.existsSync` check on `docs/architecture/system_overview.html` -> PASS (`scripts: 1`, `data-file links: 24`, `missing: []`).
+
+### Current State
+
+Docs diagrams match the actual Stage 1–3 repository state and test counts (`7/7` Vitest + `15/15` Pytest).
+
+### Remaining Work
+
+- Stage 3 checkpoint Q&A with the user, then **Stage 4** (`Task 3` & `Task 4`).
+
+### Next Agent Instructions
+
+1. Continue with **Stage 4** (`transcriber.py`, `open_notebook.py`, `pyq_seeder.py`, `question_gen.py`, `runner.py`, `videos.py`, `pyqs.py`) once the user finishes the Stage 3 checkpoint, and update `diagrams.md` / `system_overview.html` again as Stage 4–7 modules land.
+
+
+## 2026-12-17 — Stage 4: Whisper Pipeline, Open Notebook + PYQ Seeder, Question Gen & DB-Backed Runner
+
+### Objective
+
+Implement and verify **Stage 4** (`Task 3` & `Task 4` in `docs/superpowers/plans/2026-12-16-gate-xp-farmer.md`): SSRF/path-hardened `faster-whisper` transcription, `lfnovo/open-notebook` client + GATE CSE 2010–2025 PYQ subject seeder, 25-min chunk + LaTeX JSON question generator, `FOR UPDATE SKIP LOCKED` / Supabase REST job stores, `Semaphore(1)` runner + 15s heartbeats + startup >60s reaper, Colab transcript ingest, 25s-keepalive SSE streaming, and PYQ seeding routes.
+
+### Changes Made
+
+- **`app/config.py` & `pyproject.toml`**: Re-introduced Stage 4 settings (`supabase_service_role_key`, `database_url`, `open_notebook_password`, `allowed_lecture_dirs`, `allowed_pyq_dirs`, `upload_dir`, `whisper_device`, `whisper_compute_type`) and declared `psycopg2-binary`, `pypdf`, `sse-starlette`, and optional `[whisper]` extras.
+- **Task 3 (`source_guard.py`, `transcriber.py`)**: Enforced UNC/path-traversal rejection against `allowed_lecture_dirs` and `https://` + YouTube host allowlist + non-private DNS IP checks (`socket.getaddrinfo`); normalized media to 16kHz mono PCM WAV via `ffmpeg` (and `yt-dlp --proto https`), ran Hinglish-prompted `faster-whisper` (`vad_filter=True`, `condition_on_previous_text=False`), and freed model + `torch.cuda.empty_cache()` in `finally`.
+- **Task 4 Pipeline (`open_notebook.py`, `pyq_seeder.py`, `question_gen.py`)**: Implemented `OpenNotebookClient` (180s timeout, Bearer auth, 2-step `/api/chat/context` -> `/api/chat/execute`), `pyq_seeder.py` (subject keyword classification + `pypdf` extraction + per-subject notebooks), and `question_gen.py` (25-min segment chunking, `_LATEX_ESCAPE_RE` JSON recovery, solve-required `GeneratedQuestion` enforcing `nat`, `mcq` with `>=2` `options_json`, `derivation`, `proof`, and `diagram_mermaid`).
+- **Task 4 Jobs & Routes (`pg_queries.py`, `pg_store.py`, `rest_store.py`, `store.py`, `subject_map.py`, `runner.py`, `worker.py`, `schemas.py`, `videos.py`, `jobs.py`, `pyqs.py`, `main.py`)**: Implemented `PostgresJobStore` (`FOR UPDATE SKIP LOCKED` claiming + >60s reaper), `SupabaseRestJobStore`, `JobRunner` (`asyncio.Semaphore(1)` + 15s heartbeat loop), standalone `python -m app.jobs.worker`, FastAPI lifespan stale-job reaper, and authenticated routes (`/api/v1/videos/ingest`, `/api/v1/videos/upload`, `/api/v1/transcripts/ingest`, `/api/v1/jobs/{id}/stream` via `EventSourceResponse(..., ping=25)`, `DELETE /api/v1/jobs/{id}`, `POST /api/v1/jobs/{id}/regenerate`, `POST /api/v1/pyqs/seed`).
+- **TDD Suites**: Added `test_transcriber.py` (4 tests), `test_open_notebook_client.py` (2 tests), `test_question_schema.py` (4 tests), and `test_videos_and_runner.py` (3 tests, including real PGlite Postgres `SKIP LOCKED` + route/SSE tests).
+
+### Files Changed
+
+- `services/worker-api/pyproject.toml`, `app/config.py`, `app/main.py` (Updated)
+- `services/worker-api/app/pipeline/{__init__.py,source_guard.py,transcriber.py,open_notebook.py,pyq_seeder.py,question_gen.py}` (Created)
+- `services/worker-api/app/jobs/{__init__.py,pg_queries.py,pg_store.py,rest_store.py,store.py,subject_map.py,runner.py,worker.py}` (Created)
+- `services/worker-api/app/routers/{schemas.py,videos.py,jobs.py,pyqs.py}` (Created)
+- `services/worker-api/tests/{test_transcriber.py,test_open_notebook_client.py,test_question_schema.py,test_videos_and_runner.py}` (Created)
+- `context.md`, `features_implemented.md`, `tracker.md` (Updated)
+
+### Verification
+
+- Line-count audit across all 26 Python files in `services/worker-api/app/` -> PASS (all `<= 120` lines; max `120` lines in `question_gen.py`, `118` in `pg_store.py`).
+- `python -m pytest services/worker-api/tests/ -v` (after final edit) -> PASS (`28/28` passed in `6.68s`: `6` Stage 2 + `9` Stage 3 + `13` Stage 4 tests).
+- `pnpm test` (`turbo run test`) -> PASS (`@gate/rpg-engine` 5/5, `@gate/ui` 2/2).
+- `pnpm typecheck` (`turbo run typecheck`) -> PASS (`5 successful, 5 total`).
+
+### Current State
+
+Stage 4 backend transcription, Open Notebook + PYQ seeder, question generation gate, `SKIP LOCKED` job runner, and FastAPI video/job/PYQ endpoints are implemented and verified (`28/28` pytest + `7/7` Vitest green). Ready for Stage 4 walkthrough + checkpoint Q&A (and optional post-feature review) before **Stage 5** (`Task 5`: Tauri 2.0 shell, Supabase PKCE auth, configurable worker URL & Telemetry).
+
+### Remaining Work
+
+- **Checkpoint:** Stage 4 walkthrough + 2–3 conceptual checkpoint questions with the user (and optional `/ponytail-review` / `/clean-code` / `/code-quality-docs`).
+- **Docs Diagram Sync (Optional/Next):** Update `docs/architecture/diagrams.md` and `docs/architecture/system_overview.html` if desired to mark Stage 4 chips as built.
+- **Stage 5 (`Task 5`):** Bootstrap `apps/desktop-mobile/` (Tauri 2.0 + Supabase PKCE + `tauri-plugin-store` + `@gate/api-client` + `@gate/telemetry`).
+
+### Known Issues
+
+- On 8 GB RAM Windows hosts, launching heavy Node/PowerShell processes concurrently with PGlite WASM can hit transient V8 Zone / CLR virtual memory errors (`Fatal process out of memory: Zone`); running `pytest` standalone passes reliably (`28/28` in `6.68s`).
+
+### Next Agent Instructions
+
+1. Complete Stage 4 checkpoint Q&A (or run requested post-feature review commands).
+2. When the user unlocks **Stage 5**, read `context.md`, `features_implemented.md`, this entry, `docs/stack/stack-docs-tauri-supabase.md` (or check `docs/stack/`), and `Task 5` in `docs/superpowers/plans/2026-12-16-gate-xp-farmer.md`.
+
+
+## 2026-12-17 — Stage 3 & Stage 4 Expressive Commenting & Documentation Pass
+
+### Objective
+
+Bring all Stage 3 and Stage 4 `services/worker-api/app/` modules into full compliance with `AGENTS.md` (`/code-quality-docs`, `/code-documenter`, `/docs-guard`, `/humanizer`): plain-English term pairings, inline `# why` comments for non-obvious checks/constants/timeouts, complete method docstrings, zero em/en dashes, and strict `<= 120`-line module caps.
+
+### Changes Made
+
+- **Stage 3 (`config.py`, `logging_setup.py`, `auth/supabase_jwt.py`, `routers/health.py`, `main.py`)**: Added inline `# why` comments explaining `extra="ignore"`, closed-by-default empty allowlists, `_BEARER_PATTERN` `{6,}` length, Sentry 3.x `data_collection`, `ES256`/`RS256` downgrade protection, `PyJWKClient(cache_keys=True)`, concurrent `/health` `asyncio.gather`, `allow_credentials=False`, `request.state.request_id` survival past `BaseHTTPMiddleware`, and lifespan stale-job reaping; paired `CORS`, `JWKS`, `structlog`, `contextvars`, `PII`, `sidecar`, and `ASGI` with brief plain-English descriptions.
+- **Stage 4 (`source_guard.py`, `transcriber.py`, `open_notebook.py`, `pyq_seeder.py`, `question_gen.py`, `pg_store.py`, `rest_store.py`, `store.py`, `runner.py`, `videos.py`, `jobs.py`, `pyqs.py`)**: Added `# why` comments for UNC/NTLM hash leak blocking, DNS rebinding checks, `condition_on_previous_text=False`, `--proto https` + `--`, `pcm_s16le`, `180s` OpenRouter read timeout, `_LATEX_ESCAPE_RE` JSON control-char avoidance, `Semaphore(1)` GPU VRAM protection, `15s` vs `60s` heartbeat/reaper window, `ping=25` Cloudflare SSE keepalive, `status=eq.queued` optimistic REST claim, and added missing method docstrings across `rest_store.py`.
+- Removed all em/en dashes from `services/worker-api/app/**/*.py` and tightened `pg_store.py`, `question_gen.py`, and `transcriber.py` to stay `<= 120` lines.
+
+### Files Changed
+
+- `services/worker-api/app/config.py`, `logging_setup.py`, `main.py` (Updated)
+- `services/worker-api/app/auth/supabase_jwt.py` (Updated)
+- `services/worker-api/app/routers/{health.py,videos.py,jobs.py,pyqs.py}` (Updated)
+- `services/worker-api/app/pipeline/{source_guard.py,transcriber.py,open_notebook.py,pyq_seeder.py,question_gen.py}` (Updated)
+- `services/worker-api/app/jobs/{pg_store.py,rest_store.py,store.py,runner.py}` (Updated)
+- `README.md` (Updated via `/codebase-onboarding` + `/docs-guard` for Stage 3 & Stage 4 entry points)
+- `tracker.md` (Updated)
+
+### Verification
+
+- `python` line-count & dash audit across all `26` files in `services/worker-api/app/` -> PASS (`max: 120` lines, `over120: []`, `dashes: []`).
+- `python -m pytest services/worker-api/tests/ -v` (after final edit) -> PASS (`28/28` passed in `7.58s`).
+
+### Current State
+
+Stage 3 and Stage 4 Python modules are documented with `# why` comments, plain-English term pairings, zero em/en dashes, `<= 120`-line module caps, and `28/28` passing tests. Ready for Stage 4 checkpoint Q&A or Stage 5.
+
+### Remaining Work
+
+- Stage 4 checkpoint Q&A (or optional `/ponytail-review` / `/clean-code` / `/fractal-architecture` cleanup) before starting **Stage 5** (`Task 5`).
+
+### Next Agent Instructions
+
+1. Proceed to **Stage 5** (`apps/desktop-mobile/` Tauri 2.0 shell, Supabase PKCE auth, configurable worker URL & Sentry/PostHog) once the user confirms.
+
+
+
+
+## 2026-12-21 — Docs & Architecture Diagrams Synced to Stage 1–4
+
+### Objective
+
+Complete the Docs & Diagrams sync by updating `docs/architecture/diagrams.md` and `docs/architecture/system_overview.html` (plus `features_implemented.md`) from Stage 3 to match the actual Stage 1–4 codebase.
+
+### Changes Made
+
+- **`docs/architecture/diagrams.md`**: Updated header date (`2026-12-21`) and Build Progress Snapshot (`S4` flipped to `DONE`), moved `pipeline/`, `jobs/`, and `videos`/`jobs`/`pyqs`/`schemas` routers from planned to implemented in the Submodule Inventory, updated the `tests` row (`28/28` Python + `7/7` Vitest = `35/35`), flipped all Stage 4 nodes and edges to solid (`✓`) across Diagrams 1–3, and noted that `graphify-out/` holds the full target-architecture blueprint graphs.
+- **`docs/architecture/system_overview.html`**: Updated timestamp and Stage 4 progress pill to `done`, expanded the API/Routes box to a `4x2` grid adding Stage 4 route chips (`videos.py`, `jobs.py`, `pyqs.py`, `schemas.py`), flipped all AI & Workers chips to solid (`✓`) pointing to real Stage 4 modules (`runner.py`, `pg_store.py`, `source_guard.py`, `transcriber.py`, `open_notebook.py`, `pyq_seeder.py`, `question_gen.py`), added the Stage 4 QA chip (`test_videos_and_runner.py`, `13/13 Pass`) with responsive `auto-fit` grid, and updated Side Legend items 3, 4, and 6.
+- **`features_implemented.md`**: Updated the Architecture Diagrams row from Stage 1–3 / 24 chips to Stage 1–4 / 32 chips (27 unique files).
+
+### Files Changed
+
+- `docs/architecture/diagrams.md` (Updated)
+- `docs/architecture/system_overview.html` (Updated)
+- `features_implemented.md` (Updated)
+- `tracker.md` (Updated)
+
+### Verification
+
+- `python -m pytest services/worker-api/tests/ --collect-only -q` -> PASS (`28 tests collected in 4.42s`: `6` Stage 2 + `9` Stage 3 + `13` Stage 4, matching `tracker.md` and diagram badges).
+- Node validation (`vm.Script` + `fs.existsSync` on `system_overview.html`, Mermaid `classDef`/fence check on `diagrams.md`) -> PASS (`scripts: 1`, `dataFileLinks: 32`, `uniqueFiles: 27`, `missing: []`, `mermaidBlocks: 4`, `badClasses: []`).
+
+### Current State
+
+Docs & Diagrams (`diagrams.md`, `system_overview.html`, `README.md`, `features_implemented.md`, `context.md`) are all synced to the Stage 1–4 codebase. `graphify-out/` remains the full target-architecture blueprint (not regenerated).
+
+### Remaining Work
+
+- Stage 2–4 changes remain uncommitted in git (only initial docs and Stage 1 are committed).
+- Optional Stage 4 review/checkpoint Q&A, missing Task 0 infra (`docker-compose.yml`, `.env.example`, `colab/`, `apps/desktop-mobile/`), and Stage 5+ implementation (`Task 5–8`).
+
+### Next Agent Instructions
+
+1. Confirm with the user whether to commit Stages 2–4 + doc sync, complete the Stage 4 checkpoint Q&A, or scaffold Task 0 + Stage 5 (`docker-compose.yml`, `.env.example`, `colab/`, `apps/desktop-mobile/` Tauri 2.0 shell).

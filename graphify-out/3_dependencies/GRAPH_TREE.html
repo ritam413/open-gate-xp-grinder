@@ -82,6 +82,7 @@ button:focus-visible { outline: 2px solid #41ead4; outline-offset: 2px; }
     <button onclick="expandAll()">Expand All</button>
     <button onclick="collapseAll()">Collapse All</button>
     <button onclick="resetView()">Reset View</button>
+    <span id="agy-tree-hint" style="margin-left:12px;color:#a4d5fd;font-size:0.9rem;">Click node to expand/collapse · Double-click a file or leaf node to open in Antigravity</span>
   </div>
   <div id="tree-container">
     <svg id="tree-svg" width="6000" height="8000"></svg>
@@ -207,12 +208,48 @@ button:focus-visible { outline: 2px solid #41ead4; outline-offset: 2px; }
 
       nodes.forEach(d => { d.y = d.depth * 400; }); // Adjust horizontal separation if needed
 
+      const AGY_WORKSPACE_ROOT = 'C:/CCodes_WebDevelopment/hckthon/GATE PYQ';
+      const AGY_PATH_ALIASES = {
+        'packages/rpg-engine/index.ts': 'packages/rpg-engine/src/index.ts',
+        'packages/ui/index.ts': 'packages/ui/src/index.ts',
+      };
+      function getTreeFilePath(d) {
+        const parts = d.ancestors().reverse().slice(1).map(n => n.data.name.replace(/\s*\(Total Count: \d+\)$/, '').trim());
+        const fileIdx = parts.findIndex(p => /\.[a-z0-9]+$/i.test(p));
+        if (fileIdx === -1) return '';
+        const rel = parts.slice(0, fileIdx + 1).join('/');
+        return AGY_PATH_ALIASES[rel] || rel;
+      }
+      function openTreeNodeInAntigravity(d) {
+        const rel = getTreeFilePath(d);
+        if (!rel) return;
+        const url = 'antigravity://file/' + encodeURI(`${AGY_WORKSPACE_ROOT}/${rel}`);
+        const a = document.createElement('a');
+        a.href = url;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        const hint = document.getElementById('agy-tree-hint');
+        if (hint) hint.textContent = `Opened in Antigravity: ${rel}`;
+      }
+
       const node = g.selectAll('g.node').data(nodes, d => d.id || (d.id = ++nodeCounter));
       const nodeEnter = node.enter().append('g')
         .attr('class', d => "node" + (d.children || d._children ? " node--internal" : " node--leaf") + (d._children ? " _children" : ""))
         .attr('transform', d => `translate(${source.y0},${source.x0})`)
-        .on('click', (event, d) => { if (d.children) { d._children = d.children; d.children = null; } else if (d._children) { d.children = d._children; d._children = null; } updateTree(d); })
-        .style('cursor', d => (d.children || d._children) ? 'pointer' : 'default');
+        .on('click', (event, d) => {
+          const rel = getTreeFilePath(d);
+          const hint = document.getElementById('agy-tree-hint');
+          if (hint && rel) hint.textContent = `Selected: ${rel} (double-click to open in Antigravity)`;
+          if (d.children) { d._children = d.children; d.children = null; } else if (d._children) { d.children = d._children; d._children = null; }
+          updateTree(d);
+        })
+        .on('dblclick', (event, d) => {
+          event.stopPropagation();
+          openTreeNodeInAntigravity(d);
+        })
+        .style('cursor', d => (d.children || d._children || getTreeFilePath(d)) ? 'pointer' : 'default');
 
       nodeEnter.append('circle').attr('r', 1e-6);
 

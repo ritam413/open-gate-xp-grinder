@@ -254,6 +254,35 @@ network.once('stabilizationIterationsDone', () => {
   network.setOptions({ physics: { enabled: false } });
 });
 
+const AGY_WORKSPACE_ROOT = 'C:/CCodes_WebDevelopment/hckthon/GATE PYQ';
+const AGY_PATH_ALIASES = {
+  'packages/rpg-engine/index.ts': 'packages/rpg-engine/src/index.ts',
+  'packages/ui/index.ts': 'packages/ui/src/index.ts',
+  'tests/README.md': 'services/worker-api/tests/test_rls_and_rpc.py',
+};
+function resolveAgyPath(relPath) {
+  if (!relPath || relPath === '-') return '';
+  return AGY_PATH_ALIASES[relPath] || relPath;
+}
+function toAntigravityUrl(relPath) {
+  const resolved = resolveAgyPath(relPath);
+  if (!resolved) return '';
+  if (/^[a-zA-Z]:[\\/]/.test(resolved) || resolved.startsWith('/')) {
+    return 'antigravity://file/' + encodeURI(resolved.replace(/\\/g, '/'));
+  }
+  return 'antigravity://file/' + encodeURI(`${AGY_WORKSPACE_ROOT}/${resolved.replace(/^\.?\//, '').replace(/\\/g, '/')}`);
+}
+function openInAntigravity(relPath) {
+  const url = toAntigravityUrl(relPath);
+  if (!url) return;
+  const a = document.createElement('a');
+  a.href = url;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
 function showInfo(nodeId) {
   const n = nodesDS.get(nodeId);
   if (!n) return;
@@ -270,7 +299,14 @@ function showInfo(nodeId) {
   }
   html += `<div class="field">Community: ${esc(n.community_name || '')}</div>`;
   if (!isMetaNode) {
-    html += `<div class="field">Source: ${esc(n.source_file || '-')}</div>`;
+    const resolvedSource = resolveAgyPath(n.source_file);
+    const agyHref = toAntigravityUrl(n.source_file);
+    if (agyHref) {
+      html += `<div class="field">Source: <a class="source-open-link" href="${esc(agyHref)}" data-source-file="${esc(resolvedSource)}" style="color:#41ead4;text-decoration:underline;cursor:pointer;" title="Click or double-click to open in Antigravity">${esc(resolvedSource)}</a></div>`;
+      html += `<div class="field" style="font-size:11px;color:var(--text-2)">Double-click node or click source to open in Antigravity</div>`;
+    } else {
+      html += `<div class="field">Source: -</div>`;
+    }
   } else if (n.member_count !== undefined && n.member_count !== null) {
     html += `<div class="field">Members: ${esc(n.member_count)}</div>`;
   }
@@ -367,6 +403,22 @@ network.on('click', params => {
     showInfo(params.nodes[0]);
   } else if (hoveredNodeId === null) {
     document.getElementById('info-content').innerHTML = '<span class="empty">Click a node to inspect it</span>';
+  }
+});
+network.on('doubleClick', params => {
+  const targetId = params.nodes.length > 0 ? params.nodes[0] : hoveredNodeId;
+  if (targetId === null || targetId === undefined) return;
+  const n = nodesDS.get(targetId);
+  if (n && n.source_file) {
+    showInfo(targetId);
+    openInAntigravity(n.source_file);
+  }
+});
+document.getElementById('info-content').addEventListener('dblclick', e => {
+  const link = e.target.closest('.source-open-link');
+  if (link && link.dataset.sourceFile) {
+    e.preventDefault();
+    openInAntigravity(link.dataset.sourceFile);
   }
 });
 

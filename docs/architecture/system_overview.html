@@ -6,29 +6,33 @@
 <title>GATE XP Farmer — System Architecture & Component Legend</title>
 <style>
   :root {
-    --bg: #0b090a;
-    --surface: #011627;
-    --surface-deep: #000910;
-    --border: #034a83;
-    --text: #fdfffc;
-    --muted: #a4d5fd;
+    --bg: #0b090a;              /* Changing this updates the page background color */
+    --surface: #011627;         /* Changing this updates the card box background */
+    --surface-deep: #000910;    /* Changing this updates the chip box background */
+    --border: #034a83;          /* Changing this updates card and panel border color */
+    --text: #fdfffc;            /* Changing this updates the primary body text color */
+    --muted: #a4d5fd;           /* Changing this updates the secondary label text color */
 
     /* 6 Major Component Base Hues */
-    --c-ui: #41ead4;        /* turquoise */
-    --c-state: #ff9f1c;     /* amber_glow */
-    --c-api: #067ddf;       /* ink_black electric blue */
-    --c-worker: #f71735;    /* strawberry_red */
-    --c-db: #43ca00;        /* porcelain emerald */
-    --c-obs: #de052f;       /* deep crimson */
+    --c-ui: #41ead4;            /* Changing this updates the Frontend/UI accent color */
+    --c-state: #ff9f1c;         /* Changing this updates the State/RPG accent color */
+    --c-api: #067ddf;           /* Changing this updates the API/Middleware accent color */
+    --c-worker: #f71735;        /* Changing this updates the AI/Worker accent color */
+    --c-db: #43ca00;            /* Changing this updates the DB/Auth accent color */
+    --c-obs: #de052f;           /* Changing this updates the Logs/QA accent color */
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   ::selection { background: #41ead4; color: #000408; }
   * { scrollbar-color: #034a83 #0b090a; }
   body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); padding: 24px; }
   h1 { font-size: 1.65rem; font-weight: 700; letter-spacing: -0.025em; margin-bottom: 4px; color: var(--text); }
-  .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; }
+  .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 12px; }
+  .stage-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .stage-pill { font-size: 0.78rem; font-weight: 700; padding: 5px 11px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); /* Changing this updates the stage badge box background and text color */ }
+  .stage-pill.done { border-color: var(--c-db); color: #b8ff95; /* Changing this updates completed stage badge border and text color */ }
+  .stage-pill.planned { border-style: dashed; border-color: #48aafa; color: var(--muted); /* Changing this updates planned stage badge border and text color */ }
   .layout { display: grid; grid-template-columns: 1fr 330px; gap: 20px; max-width: 1400px; margin: 0 auto; align-items: start; }
-  .zone { border: 1.5px dashed #034a83; border-radius: 12px; padding: 14px; margin-bottom: 12px; background: rgba(1, 22, 39, 0.55); }
+  .zone { border: 1.5px dashed #034a83; border-radius: 12px; padding: 14px; margin-bottom: 12px; background: rgba(1, 22, 39, 0.55); /* Changing this updates zone card box background */ }
   .zone-title { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 10px; font-weight: 700; }
   .top-row { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
   .box { border-radius: 10px; padding: 12px 14px; border: 1.5px solid var(--border); }
@@ -46,7 +50,12 @@
   .layer-name { font-weight: 700; font-size: 0.92rem; }
   .layer-sub { font-size: 0.78rem; color: var(--muted); display: block; font-weight: 400; margin-top: 2px; }
   .chips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  .chip { background: var(--surface-deep); border-radius: 7px; padding: 7px 10px; font-size: 0.79rem; text-align: center; font-weight: 600; border: 1.5px solid transparent; }
+  .chip { background: var(--surface-deep); border-radius: 7px; padding: 7px 10px; font-size: 0.78rem; text-align: center; font-weight: 600; border: 1.5px solid transparent; cursor: pointer; transition: transform 120ms ease, box-shadow 150ms ease; }
+  .chip.is-planned { border-style: dashed; opacity: 0.85; /* Changing this updates planned chip opacity */ }
+  .chip:hover { transform: translateY(-1px); box-shadow: 0 0 0 1px rgba(65,234,212,0.55); }
+  .chip.agy-selected { box-shadow: 0 0 0 2px #ff9f1c; }
+  .agy-inspector { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--surface-deep); border: 1px solid var(--border); font-size: 0.78rem; }
+  .agy-inspector a { color: var(--c-ui); word-break: break-all; }
 
   /* Saturation / Shade Variations per Submodule */
   .ui-1 { border-color: #12a28f; color: #b4f7ee; }
@@ -79,9 +88,9 @@
   .obs-3 { border-color: #f43f5e; color: #fdfffc; }
   .obs-4 { border-color: #fb7185; color: #fdfffc; }
 
-  .workers-col { display: flex; flex-direction: column; gap: 8px; height: 100%; }
+  .workers-col { display: flex; flex-direction: column; gap: 6px; height: 100%; }
   .platform-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  .obs-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .obs-chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px; }
 
   /* Side Legend */
   .legend { background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px; padding: 16px; position: sticky; top: 20px; }
@@ -100,8 +109,15 @@
 </head>
 <body>
 <div style="max-width:1400px;margin:0 auto;">
-  <h1>GATE XP Farmer — System Architecture &amp; Component Map</h1>
-  <p class="sub">Palette: Void Black (#0b090a) · Ink Black (#011627) · Turquoise (#41ead4) · Amber Glow (#ff9f1c) · Strawberry Red (#f71735) · Porcelain Emerald (#43ca00) · Crimson (#de052f)</p>
+  <h1>GATE XP Farmer — System Architecture &amp; Live Stage Map</h1>
+  <p class="sub">Solid border (✓) = Implemented &amp; Verified · Dashed border (○) = Planned Downstream Stage · Updated 2026-12-21</p>
+  <div class="stage-bar">
+    <span class="stage-pill done">✓ Stage 1: @gate/rpg-engine + @gate/ui + Playground (7/7 Vitest)</span>
+    <span class="stage-pill done">✓ Stage 2: Supabase Schema, SELECT RLS &amp; RPCs (6/6 PGlite)</span>
+    <span class="stage-pill done">✓ Stage 3: FastAPI Core, JWKS, Scrubber &amp; /health (9/9 Pytest)</span>
+    <span class="stage-pill done">✓ Stage 4: Whisper, Open Notebook, PYQs &amp; Runner (13/13 Pytest)</span>
+    <span class="stage-pill planned">○ Stage 5–7: Tauri PKCE, State Triad &amp; PaperSolveArena</span>
+  </div>
 </div>
 
 <div class="layout">
@@ -111,20 +127,20 @@
       <div class="zone">
         <div class="zone-title">Users' Devices</div>
         <div class="box comp-ui" style="text-align:center;font-weight:700;">
-          Tauri 2.0 Shell (M1: Windows .exe · M2: Android NDK .apk) + Night-Before Colab T4 Whisper
+          ✓ Vite Stage-1 Playground · ○ Tauri 2.0 Shell (M1 Windows .exe · M2 Android .apk) + Colab T4
         </div>
       </div>
       <div class="zone">
         <div class="zone-title">External Cloud Services</div>
         <div class="box comp-obs" style="text-align:center;font-weight:700;">
-          OpenRouter LLM · Sentry · PostHog
+          OpenRouter LLM · Sentry 3.x (Wired in Stage 3) · PostHog
         </div>
       </div>
     </div>
 
     <!-- Secure Transport -->
     <div class="zone" style="text-align:center;font-size:0.84rem;color:var(--muted);font-weight:600;padding:8px;">
-      HTTPS + PKCE Bearer JWT · Tailscale MagicDNS / Cloudflare Tunnel (25s SSE Keepalive)
+      HTTPS + PKCE Bearer JWT (ES256/RS256 JWKS Verified in Stage 3) · Tailscale MagicDNS / Cloudflare Tunnel (25s SSE Keepalive)
     </div>
 
     <!-- Main Platform Zone -->
@@ -133,12 +149,16 @@
 
       <!-- Middleware & Ingress -->
       <div class="box comp-api" style="margin-bottom:10px;">
-        <div style="font-weight:700;font-size:0.88rem;margin-bottom:8px;color:#a4d5fd;">API Server, Tunnel &amp; Middleware Guard</div>
+        <div style="font-weight:700;font-size:0.88rem;margin-bottom:8px;color:#a4d5fd;">API Server, Config, JWKS &amp; Stage 4 Routes (Stages 3–4 Complete)</div>
         <div class="platform-chips">
-          <div class="chip api-1">Tailscale / Cloudflare Tunnel</div>
-          <div class="chip api-2">FastAPI :8000 REST + SSE</div>
-          <div class="chip api-3">Middleware (ReqID · CORS · Rate · JWKS)</div>
-          <div class="chip api-4">@gate/api-client (Typed Fetch + Upload)</div>
+          <div class="chip api-1" data-file="services/worker-api/app/main.py" data-stage="Stage 3–4 ✓">✓ FastAPI create_app + Lifespan + CORS</div>
+          <div class="chip api-2" data-file="services/worker-api/app/auth/supabase_jwt.py" data-stage="Stage 3 ✓">✓ Supabase ES256/RS256 JWKS Guard</div>
+          <div class="chip api-3" data-file="services/worker-api/app/config.py" data-stage="Stage 3–4 ✓">✓ Settings + Allowlists + DI</div>
+          <div class="chip api-4 is-planned" data-file="docs/superpowers/plans/2026-12-16-gate-xp-farmer.md" data-stage="Stage 5 ○">○ @gate/api-client (PKCE + SSE)</div>
+          <div class="chip api-1" data-file="services/worker-api/app/routers/videos.py" data-stage="Stage 4 ✓">✓ /videos/ingest, /upload &amp; /transcripts</div>
+          <div class="chip api-2" data-file="services/worker-api/app/routers/jobs.py" data-stage="Stage 4 ✓">✓ /jobs/{id}/stream (SSE ping=25) &amp; DELETE</div>
+          <div class="chip api-3" data-file="services/worker-api/app/routers/pyqs.py" data-stage="Stage 4 ✓">✓ POST /api/v1/pyqs/seed</div>
+          <div class="chip api-4" data-file="services/worker-api/app/routers/schemas.py" data-stage="Stage 4 ✓">✓ Route Request/Response Schemas</div>
         </div>
       </div>
 
@@ -148,13 +168,13 @@
           <div class="box comp-ui layer-row">
             <div>
               <span class="layer-name" style="color:#41ead4;">Frontend Workspace</span>
-              <span class="layer-sub">React 19 + Turborepo<br/>(Tauri WebView)</span>
+              <span class="layer-sub">React 19 + Turborepo<br/>(Stage 1 Built)</span>
             </div>
             <div class="chips">
-              <div class="chip ui-1">Pages (Today · Roadmap · Arena)</div>
-              <div class="chip ui-2">Features &amp; Components</div>
-              <div class="chip ui-3">@gate/ui (Tokens · KaTeX · Motion)</div>
-              <div class="chip ui-4">@gate/assets &amp; Fonts (WOFF2 + SFX)</div>
+              <div class="chip ui-1" data-file="apps/stage1-playground/src/App.tsx" data-stage="Stage 1 ✓">✓ Stage-1 Interactive Playground</div>
+              <div class="chip ui-3" data-file="packages/ui/src/index.ts" data-stage="Stage 1 ✓">✓ @gate/ui (Tokens · Badges · Bars)</div>
+              <div class="chip ui-2 is-planned" data-file="docs/superpowers/plans/2026-12-16-gate-xp-farmer.md" data-stage="Stage 7 ○">○ PaperSolveArena &amp; Roadmap UI</div>
+              <div class="chip ui-4 is-planned" data-file="docs/superpowers/plans/2026-12-16-gate-xp-farmer.md" data-stage="Stage 5/6 ○">○ @gate/assets (WOFF2 + SVG + SFX)</div>
             </div>
           </div>
 
@@ -162,46 +182,50 @@
           <div class="box comp-state layer-row" style="margin-bottom:0;">
             <div>
               <span class="layer-name" style="color:#ff9f1c;">State Triad &amp; RPG</span>
-              <span class="layer-sub">Zero-Jitter Client<br/>&amp; Forge Math</span>
+              <span class="layer-sub">Forge Math Built<br/>State Triad Stage 6</span>
             </div>
             <div class="chips">
-              <div class="chip st-1">TanStack Query (Server Cache)</div>
-              <div class="chip st-2">Zustand (60fps Timer · SFX · Theme)</div>
-              <div class="chip st-3">Redux Toolkit (RPG Badges · DevTools)</div>
-              <div class="chip st-4">@gate/rpg-engine (XP · Ranks · Boss)</div>
+              <div class="chip st-4" data-file="packages/rpg-engine/src/index.ts" data-stage="Stage 1 ✓">✓ @gate/rpg-engine (XP · Ranks · NAT)</div>
+              <div class="chip st-1 is-planned" data-file="docs/superpowers/plans/2026-12-16-gate-xp-farmer.md" data-stage="Stage 6 ○">○ TanStack Query (Offline Queue)</div>
+              <div class="chip st-2 is-planned" data-file="docs/superpowers/plans/2026-12-16-gate-xp-farmer.md" data-stage="Stage 6 ○">○ Zustand (60fps Timer · SFX)</div>
+              <div class="chip st-3 is-planned" data-file="docs/superpowers/plans/2026-12-16-gate-xp-farmer.md" data-stage="Stage 6 ○">○ Redux Toolkit (RPG Sync)</div>
             </div>
           </div>
         </div>
 
         <!-- Background Workers Column -->
         <div class="box comp-worker workers-col">
-          <div style="font-weight:700;font-size:0.88rem;text-align:center;color:#fca2ae;">AI &amp; Workers<br/><span style="font-weight:400;font-size:0.75rem;color:#fdd1d7;">(python -m app.jobs.worker)</span></div>
-          <div class="chip wk-1">SKIP LOCKED Poller + Heartbeat</div>
-          <div class="chip wk-2">faster-whisper (HI/EN 16kHz)</div>
-          <div class="chip wk-3">Open Notebook (:5055 OpenRouter)</div>
-          <div class="chip wk-4">GATE 2010–2025 PYQ + Non-MCQ Gate</div>
+          <div style="font-weight:700;font-size:0.88rem;text-align:center;color:#fca2ae;">AI &amp; Workers<br/><span style="font-weight:400;font-size:0.75rem;color:#fdd1d7;">(Stage 4 Complete)</span></div>
+          <div class="chip wk-1" data-file="services/worker-api/app/jobs/runner.py" data-stage="Stage 4 ✓">✓ Semaphore(1) Runner + 15s Heartbeat</div>
+          <div class="chip wk-2" data-file="services/worker-api/app/jobs/pg_store.py" data-stage="Stage 4 ✓">✓ SKIP LOCKED + REST Job Stores</div>
+          <div class="chip wk-3" data-file="services/worker-api/app/pipeline/source_guard.py" data-stage="Stage 4 ✓">✓ UNC/Path Allowlist + SSRF Guard</div>
+          <div class="chip wk-4" data-file="services/worker-api/app/pipeline/transcriber.py" data-stage="Stage 4 ✓">✓ faster-whisper (HI/EN 16kHz)</div>
+          <div class="chip wk-2" data-file="services/worker-api/app/pipeline/open_notebook.py" data-stage="Stage 4 ✓">✓ Open Notebook (:5055 OpenRouter)</div>
+          <div class="chip wk-3" data-file="services/worker-api/app/pipeline/pyq_seeder.py" data-stage="Stage 4 ✓">✓ GATE 2010–2025 PYQ Seeder</div>
+          <div class="chip wk-4" data-file="services/worker-api/app/pipeline/question_gen.py" data-stage="Stage 4 ✓">✓ 25-min Chunks + Non-MCQ Gate</div>
         </div>
       </div>
 
       <!-- Platform DB & Auth -->
       <div class="box comp-db" style="margin-top:10px;">
-        <div style="font-weight:700;font-size:0.88rem;margin-bottom:8px;color:#b8ff95;">Platform DB, Auth &amp; Offline Cache</div>
+        <div style="font-weight:700;font-size:0.88rem;margin-bottom:8px;color:#b8ff95;">Platform DB, Auth &amp; Offline Cache (Stage 2 Complete)</div>
         <div class="platform-chips">
-          <div class="chip db-1">Supabase Postgres (SELECT RLS)</div>
-          <div class="chip db-2">SECURITY DEFINER RPG RPCs</div>
-          <div class="chip db-3">Supabase Auth (PKCE) &amp; Realtime</div>
-          <div class="chip db-4">Tauri Store (Offline Queue &amp; Assets)</div>
+          <div class="chip db-1" data-file="supabase/migrations/001_initial_schema.sql" data-stage="Stage 2 ✓">✓ Postgres Schema (8 Tables · RLS)</div>
+          <div class="chip db-2" data-file="supabase/migrations/002_rpg_rpcs.sql" data-stage="Stage 2 ✓">✓ SECURITY DEFINER RPG RPCs</div>
+          <div class="chip db-3 is-planned" data-file="docs/stack/stack-docs-supabase.md" data-stage="Stage 5 ○">○ Supabase Auth PKCE &amp; Realtime</div>
+          <div class="chip db-4 is-planned" data-file="docs/stack/stack-docs-tauri.md" data-stage="Stage 5 ○">○ Tauri Store (Offline Queue)</div>
         </div>
       </div>
 
       <!-- Error Logging, Monitoring & Tests -->
       <div class="box comp-obs" style="margin-top:10px;">
-        <div style="font-weight:700;font-size:0.88rem;margin-bottom:8px;color:#fda4af;">Error Logging, Monitoring &amp; QA</div>
+        <div style="font-weight:700;font-size:0.88rem;margin-bottom:8px;color:#fda4af;">Error Logging, Monitoring &amp; QA (Stages 2–4 Verified)</div>
         <div class="obs-chips">
-          <div class="chip obs-1">structlog Rotating JSON + Scrubber</div>
-          <div class="chip obs-2">Sentry (FastAPI + React + Minidump)</div>
-          <div class="chip obs-3">PostHog Analytics &amp; /health</div>
-          <div class="chip obs-4">Tests (Vitest + Pytest + Playwright)</div>
+          <div class="chip obs-1" data-file="services/worker-api/app/logging_setup.py" data-stage="Stage 3 ✓">✓ structlog JSON + Sentry 3.x Scrubber</div>
+          <div class="chip obs-2" data-file="services/worker-api/app/routers/health.py" data-stage="Stage 3 ✓">✓ Concurrent /health Sidecar Probes</div>
+          <div class="chip obs-3" data-file="services/worker-api/tests/test_rls_and_rpc.py" data-stage="Stage 2 ✓">✓ PGlite RLS/RPC Specs (6/6 Pass)</div>
+          <div class="chip obs-4" data-file="services/worker-api/tests/test_supabase_jwt.py" data-stage="Stage 3 ✓">✓ API/JWT/Sentry Specs (9/9 Pass)</div>
+          <div class="chip obs-3" data-file="services/worker-api/tests/test_videos_and_runner.py" data-stage="Stage 4 ✓">✓ Pipeline/Runner/SSE (13/13 Pass)</div>
         </div>
       </div>
     </div>
@@ -215,7 +239,7 @@
       <span class="swatch" style="background:#41ead4;"></span>
       <div>
         <strong>1. Frontend Workspace (#41ead4)</strong>
-        <span>pages, features, components, @gate/ui, @gate/assets + fonts, src-tauri</span>
+        <span>✓ @gate/ui, ✓ stage1-playground; ○ @gate/assets, ○ Tauri UI</span>
         <div class="shade-bar"><i style="background:#12a28f"></i><i style="background:#18d9bf"></i><i style="background:#41ead4"></i><i style="background:#68eedc"></i><i style="background:#8ef2e5"></i></div>
       </div>
     </div>
@@ -224,7 +248,7 @@
       <span class="swatch" style="background:#ff9f1c;"></span>
       <div>
         <strong>2. State Triad &amp; RPG (#ff9f1c)</strong>
-        <span>TanStack Query, Zustand (timer/SFX), Redux Toolkit, @gate/rpg-engine</span>
+        <span>✓ @gate/rpg-engine (4 modules); ○ TanStack Query, Zustand, Redux</span>
         <div class="shade-bar"><i style="background:#a86200"></i><i style="background:#e08300"></i><i style="background:#ff9f1c"></i><i style="background:#ffb347"></i><i style="background:#ffc675"></i></div>
       </div>
     </div>
@@ -232,8 +256,8 @@
     <div class="leg-item">
       <span class="swatch" style="background:#067ddf;"></span>
       <div>
-        <strong>3. API, Tunnel &amp; Guard (#067ddf)</strong>
-        <span>FastAPI :8000, middleware chain, @gate/api-client, Tailscale/Cloudflare</span>
+        <strong>3. API, Config, JWKS &amp; Routes (#067ddf)</strong>
+        <span>✓ FastAPI main.py, supabase_jwt.py, config.py, /videos, /jobs, /pyqs; ○ @gate/api-client</span>
         <div class="shade-bar"><i style="background:#034a83"></i><i style="background:#067ddf"></i><i style="background:#48aafa"></i><i style="background:#a4d5fd"></i></div>
       </div>
     </div>
@@ -242,7 +266,7 @@
       <span class="swatch" style="background:#f71735;"></span>
       <div>
         <strong>4. AI &amp; Workers (#f71735)</strong>
-        <span>SKIP LOCKED worker, faster-whisper, Open Notebook, PYQ Seeder, Non-MCQ Gate</span>
+        <span>✓ Stage 4: SKIP LOCKED runner, source_guard, faster-whisper, Open Notebook, PYQs, question_gen</span>
         <div class="shade-bar"><i style="background:#9d061a"></i><i style="background:#d10822"></i><i style="background:#f71735"></i><i style="background:#f8465e"></i><i style="background:#fa7486"></i></div>
       </div>
     </div>
@@ -251,7 +275,7 @@
       <span class="swatch" style="background:#43ca00;"></span>
       <div>
         <strong>5. Platform DB &amp; Auth (#43ca00)</strong>
-        <span>Supabase Postgres RLS, RPG RPCs, Auth PKCE, Realtime, Tauri Store</span>
+        <span>✓ 001_initial_schema.sql, ✓ 002_rpg_rpcs.sql; ○ Client PKCE/Store</span>
         <div class="shade-bar"><i style="background:#226500"></i><i style="background:#43ca00"></i><i style="background:#75ff30"></i><i style="background:#b8ff95"></i></div>
       </div>
     </div>
@@ -260,7 +284,7 @@
       <span class="swatch" style="background:#de052f;"></span>
       <div>
         <strong>6. Logs, Monitoring &amp; QA (#de052f)</strong>
-        <span>structlog JSON logs, Sentry full-stack, PostHog, Vitest/Pytest/Playwright</span>
+        <span>✓ structlog + Sentry 3.x scrubber, ✓ /health, ✓ 28/28 Pytest + 7/7 Vitest</span>
         <div class="shade-bar"><i style="background:#8b031d"></i><i style="background:#de052f"></i><i style="background:#f43f5e"></i><i style="background:#fb7185"></i></div>
       </div>
     </div>
@@ -273,7 +297,43 @@
       <a href="../../graphify-out/3_dependencies/graph.html">3. Dependency DAG (0 Cycles)</a>
       <a href="../../graphify-out/3_dependencies/GRAPH_TREE.html">3b. Dependency Tree View</a>
     </div>
+
+    <div class="agy-inspector" id="agy-inspector">
+      <strong style="color:#fdfffc;display:block;margin-bottom:4px;">Selected Component</strong>
+      <span id="agy-inspector-text" style="color:var(--muted);">Click a box to inspect its file &amp; stage status, double-click to open in Antigravity.</span>
+    </div>
   </aside>
 </div>
+<script>
+(() => {
+  const WORKSPACE_ROOT = 'C:/CCodes_WebDevelopment/hckthon/GATE PYQ';
+  function toAntigravityUrl(relPath) {
+    return 'antigravity://file/' + encodeURI(`${WORKSPACE_ROOT}/${relPath.replace(/^\.?\//, '')}`);
+  }
+  function openInAntigravity(relPath) {
+    const a = document.createElement('a');
+    a.href = toAntigravityUrl(relPath);
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+  document.querySelectorAll('.chip[data-file]').forEach((chip) => {
+    const rel = chip.dataset.file;
+    const stage = chip.dataset.stage || '';
+    chip.title = `${rel} (${stage}) — Click to select, double-click to open in Antigravity`;
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.chip.agy-selected').forEach((c) => c.classList.remove('agy-selected'));
+      chip.classList.add('agy-selected');
+      const box = document.getElementById('agy-inspector-text');
+      const url = toAntigravityUrl(rel);
+      box.innerHTML = `<div style="color:#fdfffc;font-weight:600;margin-bottom:4px;">${chip.textContent} <span style="color:#a4d5fd;">(${stage})</span></div><a href="${url}">${rel}</a><div style="margin-top:4px;color:var(--muted);">Double-click chip or click path to open in Antigravity.</div>`;
+    });
+    chip.addEventListener('dblclick', () => {
+      openInAntigravity(rel);
+    });
+  });
+})();
+</script>
 </body>
 </html>

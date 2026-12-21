@@ -62,6 +62,13 @@ hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
 .mermaid-toolbar button { transition: background-color 150ms cubic-bezier(0.23, 1, 0.32, 1), border-color 150ms cubic-bezier(0.23, 1, 0.32, 1), transform 120ms cubic-bezier(0.23, 1, 0.32, 1); }
 .mermaid-toolbar button:active { transform: scale(0.97); }
 .mermaid-toolbar button:focus-visible, .nav a:focus-visible { outline: 2px solid #41ead4; outline-offset: 2px; }
+.mermaid g.node { cursor: pointer; }
+.mermaid g.node.agy-selected rect, .mermaid g.node.agy-selected polygon, .mermaid g.node.agy-selected circle { stroke: #ff9f1c !important; stroke-width: 3.5px !important; }
+.call-table tr.agy-selected { background: rgba(65, 234, 212, 0.12) !important; }
+.agy-file-bar { position: fixed; right: 20px; bottom: 20px; z-index: 40; display: none; align-items: center; gap: 10px; background: #011627; border: 1.5px solid #41ead4; border-radius: 10px; padding: 10px 14px; box-shadow: 0 12px 30px rgba(0,0,0,0.45); max-width: 560px; font-size: 0.84rem; }
+.agy-file-bar.is-visible { display: flex; }
+.agy-file-bar .agy-open-btn { background: #41ead4; color: #000408; font-weight: 700; text-decoration: none; padding: 5px 10px; border-radius: 6px; white-space: nowrap; }
+.agy-file-bar .agy-open-btn:hover { background: #68eedc; }
 </style>
 </head>
 <body>
@@ -656,18 +663,25 @@ flowchart LR
       viewport.addEventListener('pointerdown', (event) => {
         if (event.button !== 0) return;
         state.dragging = true;
+        state.moved = false;
         state.startX = event.clientX;
         state.startY = event.clientY;
         state.originX = state.x;
         state.originY = state.y;
-        viewport.classList.add('is-dragging');
-        viewport.setPointerCapture(event.pointerId);
       });
 
       viewport.addEventListener('pointermove', (event) => {
         if (!state.dragging) return;
-        state.x = state.originX + event.clientX - state.startX;
-        state.y = state.originY + event.clientY - state.startY;
+        const dx = event.clientX - state.startX;
+        const dy = event.clientY - state.startY;
+        if (!state.moved && Math.hypot(dx, dy) > 4) {
+          state.moved = true;
+          viewport.classList.add('is-dragging');
+          viewport.setPointerCapture(event.pointerId);
+        }
+        if (!state.moved) return;
+        state.x = state.originX + dx;
+        state.y = state.originY + dy;
         applyTransform();
       });
 
@@ -683,6 +697,117 @@ flowchart LR
       viewport.addEventListener('pointerup', endDrag);
       viewport.addEventListener('pointercancel', endDrag);
       applyTransform();
+    });
+    wireAntigravityCallflow();
+  }
+
+  const AGY_WORKSPACE_ROOT = 'C:/CCodes_WebDevelopment/hckthon/GATE PYQ';
+  const AGY_PATH_ALIASES = {
+    'packages/rpg-engine/index.ts': 'packages/rpg-engine/src/index.ts',
+    'packages/ui/index.ts': 'packages/ui/src/index.ts',
+    'tests/README.md': 'services/worker-api/tests/test_rls_and_rpc.py',
+    'src/store/uiStore.ts': 'apps/tauri-app/src/store/uiStore.ts',
+    'src/store/queryClient.ts': 'apps/tauri-app/src/store/queryClient.ts',
+    'src/store/rpgSlice.ts': 'apps/tauri-app/src/store/rpgSlice.ts',
+    'src/store/index.ts': 'apps/tauri-app/src/store/index.ts',
+    'src/features/index.ts': 'apps/tauri-app/src/features/index.ts',
+    'src/features/roadmap.tsx': 'apps/tauri-app/src/features/roadmap.tsx',
+    'src/features/solve.tsx': 'apps/tauri-app/src/features/solve.tsx',
+    'src/pages/index.tsx': 'apps/tauri-app/src/pages/index.tsx',
+    'src/components/index.ts': 'apps/tauri-app/src/components/index.ts',
+    'src/hooks/useJobRealtime.ts': 'apps/tauri-app/src/hooks/useJobRealtime.ts',
+    'src-tauri/src/lib.rs': 'apps/tauri-app/src-tauri/src/lib.rs',
+  };
+
+  function resolveAgyPath(raw) {
+    if (!raw) return '';
+    const cleaned = raw.trim();
+    if (!cleaned || cleaned.includes(' ')) return '';
+    if (!/[\\/.]/.test(cleaned)) return '';
+    return AGY_PATH_ALIASES[cleaned] || cleaned;
+  }
+
+  function toAntigravityUrl(rawPath) {
+    const resolved = resolveAgyPath(rawPath);
+    if (!resolved) return '';
+    return 'antigravity://file/' + encodeURI(`${AGY_WORKSPACE_ROOT}/${resolved.replace(/^\.?\//, '').replace(/\\/g, '/')}`);
+  }
+
+  function openInAntigravity(rawPath) {
+    const url = toAntigravityUrl(rawPath);
+    if (!url) return;
+    const a = document.createElement('a');
+    a.href = url;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  function ensureSelectionBar() {
+    let bar = document.getElementById('agy-file-bar');
+    if (bar) return bar;
+    bar = document.createElement('div');
+    bar.id = 'agy-file-bar';
+    bar.className = 'agy-file-bar';
+    bar.innerHTML = '<div style="min-width:0"><div id="agy-sel-title" style="font-weight:700;color:#fdfffc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div><div id="agy-sel-path" style="color:#a4d5fd;font-size:0.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div></div><a id="agy-sel-link" class="agy-open-btn" href="#">Open in Antigravity</a>';
+    document.body.appendChild(bar);
+    return bar;
+  }
+
+  function selectFeatureFile(label, rawPath, element) {
+    const resolved = resolveAgyPath(rawPath);
+    if (!resolved) return '';
+    document.querySelectorAll('.agy-selected').forEach((el) => el.classList.remove('agy-selected'));
+    if (element) element.classList.add('agy-selected');
+    const bar = ensureSelectionBar();
+    document.getElementById('agy-sel-title').textContent = label || resolved;
+    document.getElementById('agy-sel-path').textContent = `${resolved} (double-click to open)`;
+    const link = document.getElementById('agy-sel-link');
+    link.href = toAntigravityUrl(resolved);
+    bar.classList.add('is-visible');
+    return resolved;
+  }
+
+  function wireAntigravityCallflow() {
+    document.querySelectorAll('.mermaid svg g.node').forEach((nodeEl) => {
+      const small = nodeEl.querySelector('small');
+      const rawPath = small ? small.textContent : '';
+      const resolved = resolveAgyPath(rawPath);
+      if (!resolved) return;
+      nodeEl.dataset.sourceFile = resolved;
+      nodeEl.title = `${resolved} — Click to select, double-click to open in Antigravity`;
+      nodeEl.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const label = (nodeEl.textContent || '').replace(rawPath, '').trim();
+        selectFeatureFile(label, resolved, nodeEl);
+      });
+      nodeEl.addEventListener('dblclick', (event) => {
+        event.stopPropagation();
+        const label = (nodeEl.textContent || '').replace(rawPath, '').trim();
+        selectFeatureFile(label, resolved, nodeEl);
+        openInAntigravity(resolved);
+      });
+    });
+
+    document.querySelectorAll('.call-table tr').forEach((row) => {
+      const small = row.querySelector('small');
+      const resolved = resolveAgyPath(small ? small.textContent : '');
+      if (!resolved) return;
+      row.dataset.sourceFile = resolved;
+      row.style.cursor = 'pointer';
+      row.title = 'Click to select, double-click to open in Antigravity';
+      const url = toAntigravityUrl(resolved);
+      small.innerHTML = `<a href="${url}" style="color:#a4d5fd;text-decoration:underline;">${resolved}</a>`;
+      row.addEventListener('click', () => {
+        const code = row.querySelector('code');
+        selectFeatureFile(code ? code.textContent : resolved, resolved, row);
+      });
+      row.addEventListener('dblclick', () => {
+        const code = row.querySelector('code');
+        selectFeatureFile(code ? code.textContent : resolved, resolved, row);
+        openInAntigravity(resolved);
+      });
     });
   }
 
