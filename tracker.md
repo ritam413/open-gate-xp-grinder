@@ -477,3 +477,55 @@ Stages 1 through 4, tests, README, `AGENTS.md`, architecture maps, and project m
 
 1. Ask the user whether to run the Stage 4 checkpoint Q&A or start Task 0 + Stage 5.
 2. Note missing local tools on `PATH` before live desktop/Docker/YouTube runs: `cargo`/`rustc`, `docker`, and `yt-dlp` (`ffmpeg` is installed).
+
+
+## 2026-12-21 — Tauri 2.0 Shell, GitHub Actions Windows Build & Native Open Notebook Guide
+
+### Objective
+
+Scaffold the Tauri 2.0 desktop/mobile walking skeleton without requiring local Rust, MSVC Build Tools, or Docker on this 7.7 GB RAM / 18.1 GB free Windows machine, and wire GitHub Actions to build Windows `.exe` / `.msi` installers remotely.
+
+### Changes Made
+
+- **`apps/desktop-mobile/`**: Created Vite + React 19 shell (`@gate/desktop-mobile`, port `1420`, `dev:desktop` script in root `package.json`) rendering a Fiery Ocean preview using `@gate/ui` and `@gate/rpg-engine` (searchable inline color comments included).
+- **`apps/desktop-mobile/src-tauri/`**: Added `Cargo.toml` (`tauri`, `tauri-build`, `tauri-plugin-store`, `tauri-plugin-opener` v2), `build.rs`, `tauri.conf.json` (`nsis` + `msi` targets), `capabilities/default.json` (`core:default`, `store:default`, `opener:default`), `src/lib.rs`, `src/main.rs`, and generated Fiery Ocean icons (`32x32.png`, `128x128.png`, `128x128@2x.png`, `icon.ico`).
+- **`.github/workflows/build-windows.yml`**: Builds the Windows `.exe` and `.msi` on `windows-latest` with Rust caching, `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm test`, and uploads installers as Actions artifacts (`gate-xp-farmer-windows`). Triggers on `workflow_dispatch` and relevant pushes to `main`.
+- **`pnpm-workspace.yaml`**: Switched deprecated `onlyBuiltDependencies` to pnpm 12 `allowBuilds: { esbuild: true }` after `pnpm install` hit `ERR_PNPM_IGNORED_BUILDS` (would have broken CI).
+- **`.env.example` & `docs/guides/open-notebook-native-windows.md`**: Documented optional Supabase/Sentry/PostHog local defaults and Docker-free native Windows Open Notebook setup (`uv` + `surrealdb` + Node.js, OpenRouter key entered in UI at `:8502`).
+
+### Files Changed
+
+- `apps/desktop-mobile/**` (Created)
+- `.github/workflows/build-windows.yml` (Created)
+- `.env.example` (Created)
+- `docs/guides/open-notebook-native-windows.md` (Created)
+- `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` (Updated)
+- `context.md`, `features_implemented.md`, `tracker.md` (Updated)
+
+### Verification
+
+- `pnpm install --frozen-lockfile` -> PASS (`Lockfile passes supply-chain policies`, exit `0`).
+- `pnpm typecheck` -> PASS (`6 successful, 6 total`).
+- `pnpm test` -> PASS (`4 successful, 4 total`: `@gate/rpg-engine` 5/5, `@gate/ui` 2/2).
+- `pnpm build` -> PASS (`4 successful, 4 total`; `@gate/desktop-mobile` built `40` modules in `3.91s`).
+- Python JSON/PNG/ICO/YAML check -> PASS (`package.json`, `tsconfig.json`, `tauri.conf.json`, `default.json`, `32x32.png`, `128x128.png`, `128x128@2x.png`, `icon.ico`, and `.github/workflows/build-windows.yml` all valid).
+- Post-feature review (`/ponytail-review` + CI check) caught a cold-clone CI build bug in `tauri.conf.json`: `beforeBuildCommand` ran `pnpm build` inside `apps/desktop-mobile/`, which skips building `@gate/rpg-engine` and `@gate/ui` `dist/` on a fresh GitHub Actions checkout. Changed it to `pnpm --dir ../.. exec turbo run build --filter=@gate/desktop-mobile` and removed the unused `OPEN_NOTEBOOK_ENCRYPTION_KEY` line from `.env.example`.
+
+### Current State
+
+The Tauri 2.0 shell, Windows CI workflow, `.env.example`, and native Open Notebook guide are scaffolded and verified locally on the JS/TS side. Ready to commit and push to trigger the first GitHub Actions `.exe` build (or proceed straight to Stage 5 PKCE/worker URL/telemetry UI).
+
+### Remaining Work
+
+- Commit & push to `main` to run `.github/workflows/build-windows.yml` and confirm the first real `cargo`/`tauri build` on `windows-latest` (including `Cargo.lock` generation in CI).
+- **Stage 5 (`Task 5`)**: Implement `@gate/api-client`, `@gate/telemetry` (no-op when keys empty), Supabase PKCE + `tauri-plugin-store`, and `WorkerSettingsModal`.
+
+### Known Issues
+
+- First GitHub Actions build has not run yet; Cargo will resolve Tauri 2.x crates on `windows-latest` (no local `rustc` installed).
+- Remember to keep Supabase/Sentry/PostHog optional in Stage 5 code so preview mode keeps working without credentials.
+
+### Next Agent Instructions
+
+1. When the user says to push, commit these files cleanly and push to `origin/main` so GitHub Actions builds the first Windows `.exe` / `.msi` artifact.
+2. Check any CI build errors if the first Tauri run fails, then proceed to **Stage 5** (`Task 5`).

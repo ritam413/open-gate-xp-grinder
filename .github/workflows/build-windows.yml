@@ -1,0 +1,59 @@
+name: Build Windows Tauri Installer
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "apps/desktop-mobile/**"
+      - "packages/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/build-windows.yml"
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache Rust build output
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop-mobile/src-tauri
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck workspace
+        run: pnpm typecheck
+
+      - name: Run workspace tests
+        run: pnpm test
+
+      - name: Build Tauri Windows installers (.exe and .msi)
+        run: pnpm --filter @gate/desktop-mobile exec tauri build --target x86_64-pc-windows-msvc
+
+      - name: Upload NSIS (.exe) and MSI installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate-xp-farmer-windows
+          if-no-files-found: error
+          path: |
+            apps/desktop-mobile/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe
+            apps/desktop-mobile/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/msi/*.msi

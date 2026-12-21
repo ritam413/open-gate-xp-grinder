@@ -7,7 +7,8 @@
     "build": "turbo run build",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
-    "dev:stage1": "pnpm --filter @gate/stage1-playground dev"
+    "dev:stage1": "pnpm --filter @gate/stage1-playground dev",
+    "dev:desktop": "pnpm --filter @gate/desktop-mobile dev"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",

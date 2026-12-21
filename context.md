@@ -4,7 +4,7 @@
 A cross-platform gamified GATE CSE study RPG (modeled after *The Forge* mechanics) that converts daily Hindi/Hinglish/English lecture videos and official 2010–2025 GATE CSE PYQs into pen-and-paper problems (NAT numericals, solve-required calculation/trace MCQs, derivations, proofs — no trivia-only shortcuts, with GATE-style Mermaid diagrams), spaced-repetition reviews, XP/combo rewards, and Weekly Boss battles.
 
 ## Milestone Phasing
-- **Milestone 1:** Windows `.exe` (Tauri 2.0) + FastAPI server + Separate `SKIP LOCKED` worker + `lfnovo/open-notebook` (`:5055` via **OpenRouter**) + Supabase (Auth PKCE, Postgres RLS/RPCs, Realtime) + Night-Before Study Roadmap (`Colab T4` / local `faster-whisper`) + GATE CSE PYQ Grounding.
+- **Milestone 1:** Windows `.exe` (Tauri 2.0, built via **GitHub Actions** `windows-latest` so 8 GB / low-disk hosts need no local Rust/MSVC) + FastAPI server + Separate `SKIP LOCKED` worker + `lfnovo/open-notebook` (`:5055` via **OpenRouter**, run **natively on Windows** without Docker — see `docs/guides/open-notebook-native-windows.md`) + Supabase (Auth PKCE, Postgres RLS/RPCs, Realtime — optional during local UI preview/PGlite tests) + Night-Before Study Roadmap (`Colab T4` / local `faster-whisper`) + GATE CSE PYQ Grounding.
 - **Milestone 2:** Android `.apk` (Tauri NDK + `tauri-plugin-auth-session` Chrome Custom Tabs) + optional `HKUDS/DeepTutor` (`:8001` profile).
 
 ## Architecture & Submodule Boundaries

@@ -2,5 +2,6 @@ packages:
   - "apps/*"
   - "packages/*"
 
-onlyBuiltDependencies:
-  - esbuild
+# pnpm 12 uses allowBuilds (replacing onlyBuiltDependencies) so CI --frozen-lockfile exits 0.
+allowBuilds:
+  esbuild: true
