@@ -10,6 +10,8 @@
     "dev:stage1": "pnpm --filter @gate/stage1-playground dev"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@electric-sql/pglite-socket": "^0.3.4",
     "turbo": "^2.5.4",
     "typescript": "^5.8.2"
   }
