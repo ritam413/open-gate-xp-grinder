@@ -1,6 +1,6 @@
 {
-  "0": "Solve Loop & XP Sync",
-  "1": "Roadmap & Ingest",
-  "2": "Quest Store & Push",
-  "3": "OpenRouter & PYQ RAG"
+  "0": "Auth, Solve & RPG Sync",
+  "1": "Ingest & Roadmap",
+  "2": "Question Gate & Realtime",
+  "3": "Open Notebook & PYQ Queue"
 }

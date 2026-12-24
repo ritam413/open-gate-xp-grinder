@@ -656,3 +656,120 @@ Stage 5 (`5fbcb8e`) and all post-feature review fixes (below) are verified. All 
 1. Start **Stage 6** TDD by writing `apps/desktop-mobile/src/store/__tests__/rpgSlice.test.ts` first.
 2. Reuse `@gate/rpg-engine` and `createTauriStoreAdapter("query-cache.json", ...)` from `@gate/api-client`.
 3. Keep Zustand strictly in `src/store/uiStore.ts` with narrow selectors and keep server data in TanStack Query only.
+
+
+## 2026-12-24 — Stage 6: State Triad (Persisted TanStack Query, Zustand, Redux Toolkit & Realtime Hook)
+
+### Objective
+
+Implement and verify **Stage 6** (`Task 6` in `docs/superpowers/plans/2026-12-16-gate-xp-farmer.md`): persisted TanStack Query v5 offline mutation queue (`query-cache.json`, `scope: { id: "attempts" }`), Zustand ephemeral 60fps UI store, Redux Toolkit RPG presentation slice reusing `@gate/rpg-engine`, Supabase Realtime hook on `video_jobs` with `fetch`-SSE fallback, and root provider wiring in `apps/desktop-mobile/src/main.tsx`.
+
+### Changes Made
+
+- **Client contracts & persisted QueryClient**:
+  - `src/lib/types.ts` (`119` lines): row and RPC types matching `001_initial_schema.sql` and `002_rpg_rpcs.sql`.
+  - `src/lib/clients.ts` (`90` lines): added `queryCacheStorage` backed by `createTauriStoreAdapter("query-cache.json", { loadTauriStore: loadPluginStore })`.
+  - `src/lib/queryClient.ts` (`87` lines): `ATTEMPTS_MUTATION_SCOPE = { id: "attempts" }`, `queryKeys`, `createSafePersisterStorage` (duck-typed `QuotaExceededError` guard handling cross-realm jsdom `DOMException`s), `queryClient` (`offlineFirst` mutations, 24h `gcTime`), and `queryPersister`.
+- **Zustand & Redux Toolkit (`src/store/`, zero `forgeMath.ts` duplication)**:
+  - `src/store/uiStore.ts` (`88` lines): ephemeral `solveTimer` (`start`/`pause`/`reset`/`tick`), `soundEnabled`, `confettiQueue` (`push`/`shift`/`clear`), and `activeTheme`.
+  - `src/store/rpgState.ts` (`81` lines) & `src/store/rpgSlice.ts` (`106` lines): split so each stays `<= 120` lines; deterministic `deriveBadges` + `applyLevelProgress` reusing `calculateLevelAndRank` from `@gate/rpg-engine`; reducers for `reconcileProfile`, `reconcileBoss`, `reconcileAttemptResult`, `reconcileStreakSync`, `setPendingPreview`, `clearPendingPreview`, and `resetRpgState`.
+  - `src/store/store.ts` (`23` lines): `createRpgStore()` factory, singleton `store`, and typed `useAppDispatch` / `useAppSelector`.
+- **Query & Realtime Hooks (`src/hooks/`)**:
+  - `src/hooks/useQuests.ts` (`70` lines): `useUserProfile`, `useActiveBoss`, and `useQuests` (safe no-ops when `supabaseClient` is `null` in preview mode), reconciling Redux on read.
+  - `src/hooks/useSubmitAttempt.ts` (`95` lines): serialized `useSubmitAttemptMutation` (`scope: { id: "attempts" }`) with optimistic `@gate/rpg-engine` preview + confetti trigger, rollback on error, Redux reconciliation on success, and cache invalidation on settle.
+  - `src/hooks/useJobRealtime.ts` (`119` lines): subscribes only to `public.video_jobs` `postgres_changes` (`UPDATE`), keeps `worker` in a `useRef` so inline literals never cause reconnect loops, assigns `activeChannel` before `.subscribe()` so synchronous `CHANNEL_ERROR` callbacks clean up properly, and falls back to `fetch`-SSE.
+- **Root Providers (`src/main.tsx`, `49` lines)**: Wrapped `<App />` in Redux `Provider` + `PersistQueryClientProvider` inside `TelemetryErrorBoundary`.
+- **TDD Tests**: Added `src/store/__tests__/rpgSlice.test.ts` (`6` tests) and `src/hooks/__tests__/useJobRealtime.test.ts` (`3` tests).
+
+### Files Changed
+
+- `apps/desktop-mobile/src/lib/types.ts` (Created)
+- `apps/desktop-mobile/src/lib/queryClient.ts` (Created)
+- `apps/desktop-mobile/src/lib/clients.ts` (Modified)
+- `apps/desktop-mobile/src/store/uiStore.ts` (Created)
+- `apps/desktop-mobile/src/store/rpgState.ts` (Created)
+- `apps/desktop-mobile/src/store/rpgSlice.ts` (Created)
+- `apps/desktop-mobile/src/store/store.ts` (Created)
+- `apps/desktop-mobile/src/hooks/useQuests.ts` (Created)
+- `apps/desktop-mobile/src/hooks/useSubmitAttempt.ts` (Created)
+- `apps/desktop-mobile/src/hooks/useJobRealtime.ts` (Created)
+- `apps/desktop-mobile/src/main.tsx` (Modified)
+- `apps/desktop-mobile/src/store/__tests__/rpgSlice.test.ts` (Created)
+- `apps/desktop-mobile/src/hooks/__tests__/useJobRealtime.test.ts` (Created)
+- `features_implemented.md`, `tracker.md` (Updated)
+
+### Verification
+
+- TDD Red phase: confirmed both new test suites failed before implementation (`Failed Suites 2`).
+- Bugs caught and fixed by TDD during Stage 6:
+  1. `isQuotaExceededError` used `instanceof Error`, which returns `false` for jsdom `DOMException`; switched to duck-typed `name`/`code` check.
+  2. `useJobRealtime` had `worker` in the `useEffect` dependency array, causing an infinite reconnect/OOM loop when callers passed inline `{ streamJob }` objects; stabilized via `workerRef`.
+  3. `useJobRealtime` assigned `activeChannel` after `.subscribe()`, preventing cleanup if `CHANNEL_ERROR` fired synchronously; assigned before `.subscribe()`.
+- Line-count & boundary audit -> PASS (all 13 files `<= 119` lines; `apps/desktop-mobile/src/store/forgeMath.ts` does not exist).
+- `pnpm typecheck` (`turbo run typecheck`) -> PASS (`10/10` tasks).
+- `pnpm test` (`turbo run test`) -> PASS (`9/9` tasks, `32/32` Vitest: `5` rpg-engine + `2` ui + `8` api-client + `3` telemetry + `14` desktop-mobile).
+- `pnpm build` (`turbo run build`) -> PASS (`6/6` tasks; `@gate/desktop-mobile` built `2015` modules in `8.14s`).
+
+### Current State
+
+Stage 6 State Triad and Realtime/`fetch`-SSE hook are implemented, modularized under `AGENTS.md` `<= 120`-line caps, and verified across all 6 workspace packages (`32/32` Vitest + `typecheck` + `build` green). Local preview mode stays functional with zero Supabase/Sentry/PostHog keys. Stage 6 changes are uncommitted in the working tree.
+
+### Remaining Work
+
+- Stage 6 post-feature review / checkpoint Q&A (if requested by user) and optional commit.
+- Note: `@gate/desktop-mobile` Vite main chunk is now `554.25 kB` (`162.59 kB` gzipped) after adding Redux/TanStack Query/Zustand; consider `manualChunks` in a later polish pass.
+- **Stage 7 (`Task 7`)**: Implement `TodayView`, `RoadmapPlanner`, `PaperSolveArena` (KaTeX + Mermaid `diagram_mermaid` + NAT pre-reveal gate + `source_timestamp_sec` jump link + mistake tag), `WeeklyBossCard`, and `VideoIngestModal`.
+- Optional Task 0 leftover: `colab/gate_whisper_batch.ipynb`.
+- **Milestone 2 (`Task 8`)**: Android NDK `.apk` (`tauri-plugin-auth-session`) + optional `HKUDS/DeepTutor`.
+
+### Next Agent Instructions
+
+1. Proceed to **Stage 7** (`Task 7` in `docs/superpowers/plans/2026-12-16-gate-xp-farmer.md`) once the user clears any Stage 6 review/checkpoint.
+2. Start Stage 7 TDD by writing `apps/desktop-mobile/src/features/solve/__tests__/PaperSolveArena.test.tsx`.
+3. Consume the Stage 6 hooks (`useQuests`, `useUserProfile`, `useActiveBoss`, `useSubmitAttemptMutation`, `useJobRealtime`) and narrow Zustand selectors (`useUiStore((s) => s.secondsElapsed)`).
+4. Add searchable inline UI color comments on every page, navbar, card/box, button, input, and text color per `AGENTS.md`, and keep zero inline `<svg>` blobs.
+
+
+## 2026-12-24 — Architecture Docs & `graphify-out/` Synced to Stage 6
+
+### Objective
+
+Sync `docs/architecture/diagrams.md`, `docs/architecture/system_overview.html`, and the entire `graphify-out/` suite (`graph.json`, `graph.svg`, `graph.html`, `callflow.html`, `GRAPH_TREE.html`) to match the actual repository through **Stage 6**.
+
+### Changes Made
+
+- **AST Health Check (`arch-atlas` `inspect_repo.py`)**: Audited `96` source files across the monorepo -> **`0` circular dependencies**, `0%` unmapped files (the only flagged high-degree file is the 27-line barrel `packages/api-client/src/index.ts`, degree `15`, expected for a shared workspace barrel).
+- **`docs/architecture/diagrams.md`**: Updated header date (`2026-12-24`), Build Progress Snapshot (`S1`–`S6` `DONE`, `S7` `PLANNED`), Submodule Inventory tables (Stages 1–6 exact paths and `32/32` Vitest + `28/28` Pytest = `60/60`), and Diagrams 1–3 (`✓` solid for Stages 1–6, `○` dashed for Stage 7 / `@gate/assets` / optional Colab / M2).
+- **`docs/architecture/system_overview.html`**: Updated live stage pills (`✓ Stage 1` through `✓ Stage 6`, `○ Stage 7 / M2`), flipped Stage 5 and Stage 6 chips from planned to solid `✓` pointing to real files (`39` chips, `39` unique paths, `0` missing), and updated Side Legend items 1–6.
+- **`graphify-out/` (`graph.json`, `.graphify_labels.json`, `sections.json`, `graph.svg`, `graph.html`, `callflow.html`, `GRAPH_TREE.html`)**:
+  - Replaced stale blueprint paths (`apps/tauri-app/...`, `app/services/...`, `app/logging/...`, `app/middleware/...`, `app/monitoring/...`) with actual Stage 1–6 paths (`apps/desktop-mobile/...`, `packages/api-client/src/...`, `packages/telemetry/src/...`, `packages/rpg-engine/src/...`, `packages/ui/src/...`, `services/worker-api/app/{pipeline,jobs,routers,auth}/...`, `supabase/migrations/...`).
+  - Regenerated `graph.svg` across root + 3 views via `graphify.export.to_svg`, updated `RAW_NODES`/`RAW_EDGES`/`#stats` in all 4 `graph.html` files (cleared obsolete `AGY_PATH_ALIASES`), regenerated all 3 `callflow.html` files via `graphify.callflow_html.write_callflow_html` with Fiery Ocean CSS overrides + Antigravity double-click openers, and updated `3_dependencies/GRAPH_TREE.html` (`initialJsonData` + fixed dark-mode label contrast from `#343a40`/`#0056b3` to `#fdfffc`/`#41ead4`).
+  - Recorded `built_at_commit: 9df26da` across all 4 `graph.json` manifests.
+
+### Files Changed
+
+- `docs/architecture/diagrams.md` (Updated)
+- `docs/architecture/system_overview.html` (Updated)
+- `graphify-out/{graph.json,graph.svg,graph.html,sections.json,.graphify_labels.json}` (Updated)
+- `graphify-out/1_modules/{graph.json,graph.svg,graph.html,callflow.html,sections.json,.graphify_labels.json}` (Updated)
+- `graphify-out/2_dataflow/{graph.json,graph.svg,graph.html,callflow.html,sections.json,.graphify_labels.json}` (Updated)
+- `graphify-out/3_dependencies/{graph.json,graph.svg,graph.html,callflow.html,GRAPH_TREE.html,sections.json,.graphify_labels.json}` (Updated)
+- `features_implemented.md`, `tracker.md` (Updated)
+
+### Verification
+
+- `verify_diagrams.py .` -> PASS (`ok: true`, `scripts_checked: 20`, `missing_files: []`, `errors: []`).
+- Graph JSON integrity + cycle check -> PASS:
+  - `graphify-out/graph.json` & `1_modules/graph.json`: `26` nodes, `31` edges, `0` bad edges, `0` cycles, `0` missing paths.
+  - `graphify-out/2_dataflow/graph.json`: `15` nodes, `16` edges, `0` bad edges, `0` cycles, `0` missing paths.
+  - `graphify-out/3_dependencies/graph.json`: `19` nodes, `27` edges, `0` bad edges, `0` cycles, `0` missing paths.
+- `diagrams.md` Mermaid check -> PASS (`mermaid_blocks: 4`, `bad_classes: []`).
+- `system_overview.html` `data-file` check -> PASS (`chips: 39`, `unique: 39`, `missing_chips: []`).
+
+### Current State
+
+`diagrams.md`, `system_overview.html`, and the full `graphify-out/` suite are 100% synced to Stage 6 with zero broken paths, zero circular dependencies, and verified HTML/JS scripts. Both Stage 6 code and this documentation sync remain uncommitted in the working tree.
+
+### Next Agent Instructions
+
+1. Review/commit Stage 6 + architecture sync when requested, then start **Stage 7** (`PaperSolveArena`, `RoadmapPlanner`, `TodayView`, `WeeklyBossCard`, `VideoIngestModal`).

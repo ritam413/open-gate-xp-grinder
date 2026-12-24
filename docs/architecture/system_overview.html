@@ -46,7 +46,7 @@
   .comp-obs { background: rgba(222, 5, 47, 0.12); border-color: var(--c-obs); }
 
   .main-grid { display: grid; grid-template-columns: 1fr 250px; gap: 12px; margin-top: 10px; }
-  .layer-row { display: grid; grid-template-columns: 200px 1fr; gap: 12px; align-items: center; margin-bottom: 10px; }
+  .layer-row { display: grid; grid-template-columns: 190px 1fr; gap: 12px; align-items: center; margin-bottom: 10px; }
   .layer-name { font-weight: 700; font-size: 0.92rem; }
   .layer-sub { font-size: 0.78rem; color: var(--muted); display: block; font-weight: 400; margin-top: 2px; }
   .chips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
@@ -110,13 +110,15 @@
 <body>
 <div style="max-width:1400px;margin:0 auto;">
   <h1>GATE XP Farmer — System Architecture &amp; Live Stage Map</h1>
-  <p class="sub">Solid border (✓) = Implemented &amp; Verified · Dashed border (○) = Planned Downstream Stage · Updated 2026-12-21</p>
+  <p class="sub">Solid border (✓) = Implemented &amp; Verified · Dashed border (○) = Planned Downstream Stage · 96 files · 0 cycles · 60/60 tests · Updated 2026-12-24</p>
   <div class="stage-bar">
-    <span class="stage-pill done">✓ Stage 1: @gate/rpg-engine + @gate/ui + Playground (7/7 Vitest)</span>
-    <span class="stage-pill done">✓ Stage 2: Supabase Schema, SELECT RLS &amp; RPCs (6/6 PGlite)</span>
-    <span class="stage-pill done">✓ Stage 3: FastAPI Core, JWKS, Scrubber &amp; /health (9/9 Pytest)</span>
-    <span class="stage-pill done">✓ Stage 4: Whisper, Open Notebook, PYQs &amp; Runner (13/13 Pytest)</span>
-    <span class="stage-pill planned">○ Stage 5–7: Tauri PKCE, State Triad &amp; PaperSolveArena</span>
+    <span class="stage-pill done">✓ Stage 1: @gate/rpg-engine + @gate/ui (7/7 Vitest)</span>
+    <span class="stage-pill done">✓ Stage 2: Supabase Schema, RLS &amp; RPCs (6/6 PGlite)</span>
+    <span class="stage-pill done">✓ Stage 3: FastAPI Core, JWKS &amp; /health (9/9 Pytest)</span>
+    <span class="stage-pill done">✓ Stage 4: Whisper, Open NB, PYQs &amp; Runner (13/13 Pytest)</span>
+    <span class="stage-pill done">✓ Stage 5: @gate/api-client, Telemetry &amp; Tauri Win CI (16/16 Vitest)</span>
+    <span class="stage-pill done">✓ Stage 6: State Triad &amp; Realtime/SSE Hook (9/9 new Vitest)</span>
+    <span class="stage-pill planned">○ Stage 7 / M2: Solve Arena, Roadmap &amp; Android APK</span>
   </div>
 </div>
 
@@ -127,34 +129,34 @@
       <div class="zone">
         <div class="zone-title">Users' Devices</div>
         <div class="box comp-ui" style="text-align:center;font-weight:700;">
-          ✓ Vite Stage-1 Playground · ○ Tauri 2.0 Shell (M1 Windows .exe · M2 Android .apk) + Colab T4
+          ✓ Tauri 2.0 Shell (Win .exe CI PASS · 5m 37s) · ✓ Stage-1 Playground · ○ M2 Android .apk &amp; Colab T4
         </div>
       </div>
       <div class="zone">
         <div class="zone-title">External Cloud Services</div>
         <div class="box comp-obs" style="text-align:center;font-weight:700;">
-          OpenRouter LLM · Sentry 3.x (Wired in Stage 3) · PostHog
+          OpenRouter LLM · Sentry 3.x (Lazy Client + Worker Scrubber) · PostHog (No-op Safe)
         </div>
       </div>
     </div>
 
     <!-- Secure Transport -->
     <div class="zone" style="text-align:center;font-size:0.84rem;color:var(--muted);font-weight:600;padding:8px;">
-      HTTPS + PKCE Bearer JWT (ES256/RS256 JWKS Verified in Stage 3) · Tailscale MagicDNS / Cloudflare Tunnel (25s SSE Keepalive)
+      HTTPS + PKCE Bearer JWT (ES256/RS256 JWKS Verified) · Tailscale MagicDNS / Cloudflare Tunnel (25s SSE Keepalive)
     </div>
 
     <!-- Main Platform Zone -->
     <div class="zone">
-      <div class="zone-title">Home PC Worker + Always-On Supabase Cloud</div>
+      <div class="zone-title">Home PC Worker + Always-On Supabase Cloud + Client State Triad</div>
 
       <!-- Middleware & Ingress -->
       <div class="box comp-api" style="margin-bottom:10px;">
-        <div style="font-weight:700;font-size:0.88rem;margin-bottom:8px;color:#a4d5fd;">API Server, Config, JWKS &amp; Stage 4 Routes (Stages 3–4 Complete)</div>
+        <div style="font-weight:700;font-size:0.88rem;margin-bottom:8px;color:#a4d5fd;">API Server, @gate/api-client, JWKS &amp; Stage 4 Routes (Stages 3–5 Complete)</div>
         <div class="platform-chips">
           <div class="chip api-1" data-file="services/worker-api/app/main.py" data-stage="Stage 3–4 ✓">✓ FastAPI create_app + Lifespan + CORS</div>
           <div class="chip api-2" data-file="services/worker-api/app/auth/supabase_jwt.py" data-stage="Stage 3 ✓">✓ Supabase ES256/RS256 JWKS Guard</div>
           <div class="chip api-3" data-file="services/worker-api/app/config.py" data-stage="Stage 3–4 ✓">✓ Settings + Allowlists + DI</div>
-          <div class="chip api-4 is-planned" data-file="docs/superpowers/plans/2026-12-16-gate-xp-farmer.md" data-stage="Stage 5 ○">○ @gate/api-client (PKCE + SSE)</div>
+          <div class="chip api-4" data-file="packages/api-client/src/workerClient.ts" data-stage="Stage 5 ✓">✓ @gate/api-client (Worker + fetch-SSE)</div>
           <div class="chip api-1" data-file="services/worker-api/app/routers/videos.py" data-stage="Stage 4 ✓">✓ /videos/ingest, /upload &amp; /transcripts</div>
           <div class="chip api-2" data-file="services/worker-api/app/routers/jobs.py" data-stage="Stage 4 ✓">✓ /jobs/{id}/stream (SSE ping=25) &amp; DELETE</div>
           <div class="chip api-3" data-file="services/worker-api/app/routers/pyqs.py" data-stage="Stage 4 ✓">✓ POST /api/v1/pyqs/seed</div>
@@ -168,13 +170,15 @@
           <div class="box comp-ui layer-row">
             <div>
               <span class="layer-name" style="color:#41ead4;">Frontend Workspace</span>
-              <span class="layer-sub">React 19 + Turborepo<br/>(Stage 1 Built)</span>
+              <span class="layer-sub">React 19 + Tauri 2.0<br/>(Stages 1, 5, 6 Built)</span>
             </div>
             <div class="chips">
-              <div class="chip ui-1" data-file="apps/stage1-playground/src/App.tsx" data-stage="Stage 1 ✓">✓ Stage-1 Interactive Playground</div>
+              <div class="chip ui-1" data-file="apps/desktop-mobile/src/App.tsx" data-stage="Stage 5 ✓">✓ Desktop App + AuthStatusBar</div>
+              <div class="chip ui-2" data-file="apps/desktop-mobile/src/features/settings/WorkerSettingsModal.tsx" data-stage="Stage 5 ✓">✓ WorkerSettingsModal + Focus Trap</div>
               <div class="chip ui-3" data-file="packages/ui/src/index.ts" data-stage="Stage 1 ✓">✓ @gate/ui (Tokens · Badges · Bars)</div>
+              <div class="chip ui-4" data-file="apps/desktop-mobile/src-tauri/src/lib.rs" data-stage="Stage 5 ✓">✓ Tauri 2 Shell (Win CI .exe PASS)</div>
+              <div class="chip ui-1" data-file="apps/stage1-playground/src/App.tsx" data-stage="Stage 1 ✓">✓ Stage-1 Interactive Playground</div>
               <div class="chip ui-2 is-planned" data-file="docs/superpowers/plans/2026-12-16-gate-xp-farmer.md" data-stage="Stage 7 ○">○ PaperSolveArena &amp; Roadmap UI</div>
-              <div class="chip ui-4 is-planned" data-file="docs/superpowers/plans/2026-12-16-gate-xp-farmer.md" data-stage="Stage 5/6 ○">○ @gate/assets (WOFF2 + SVG + SFX)</div>
             </div>
           </div>
 
@@ -182,13 +186,15 @@
           <div class="box comp-state layer-row" style="margin-bottom:0;">
             <div>
               <span class="layer-name" style="color:#ff9f1c;">State Triad &amp; RPG</span>
-              <span class="layer-sub">Forge Math Built<br/>State Triad Stage 6</span>
+              <span class="layer-sub">Stages 1 &amp; 6 Complete<br/>(Zero forgeMath copy)</span>
             </div>
             <div class="chips">
               <div class="chip st-4" data-file="packages/rpg-engine/src/index.ts" data-stage="Stage 1 ✓">✓ @gate/rpg-engine (XP · Ranks · NAT)</div>
-              <div class="chip st-1 is-planned" data-file="docs/superpowers/plans/2026-12-16-gate-xp-farmer.md" data-stage="Stage 6 ○">○ TanStack Query (Offline Queue)</div>
-              <div class="chip st-2 is-planned" data-file="docs/superpowers/plans/2026-12-16-gate-xp-farmer.md" data-stage="Stage 6 ○">○ Zustand (60fps Timer · SFX)</div>
-              <div class="chip st-3 is-planned" data-file="docs/superpowers/plans/2026-12-16-gate-xp-farmer.md" data-stage="Stage 6 ○">○ Redux Toolkit (RPG Sync)</div>
+              <div class="chip st-1" data-file="apps/desktop-mobile/src/lib/queryClient.ts" data-stage="Stage 6 ✓">✓ TanStack Query (query-cache.json)</div>
+              <div class="chip st-2" data-file="apps/desktop-mobile/src/store/uiStore.ts" data-stage="Stage 6 ✓">✓ Zustand (60fps Timer · SFX · FX)</div>
+              <div class="chip st-3" data-file="apps/desktop-mobile/src/store/rpgSlice.ts" data-stage="Stage 6 ✓">✓ Redux Toolkit (RPG Sync · Badges)</div>
+              <div class="chip st-1" data-file="apps/desktop-mobile/src/hooks/useQuests.ts" data-stage="Stage 6 ✓">✓ useQuests + useSubmitAttempt</div>
+              <div class="chip st-2" data-file="apps/desktop-mobile/src/hooks/useJobRealtime.ts" data-stage="Stage 6 ✓">✓ useJobRealtime (SSE Fallback)</div>
             </div>
           </div>
         </div>
@@ -208,24 +214,27 @@
 
       <!-- Platform DB & Auth -->
       <div class="box comp-db" style="margin-top:10px;">
-        <div style="font-weight:700;font-size:0.88rem;margin-bottom:8px;color:#b8ff95;">Platform DB, Auth &amp; Offline Cache (Stage 2 Complete)</div>
+        <div style="font-weight:700;font-size:0.88rem;margin-bottom:8px;color:#b8ff95;">Platform DB, Auth &amp; Offline Cache (Stages 2, 5 &amp; 6 Complete)</div>
         <div class="platform-chips">
           <div class="chip db-1" data-file="supabase/migrations/001_initial_schema.sql" data-stage="Stage 2 ✓">✓ Postgres Schema (8 Tables · RLS)</div>
           <div class="chip db-2" data-file="supabase/migrations/002_rpg_rpcs.sql" data-stage="Stage 2 ✓">✓ SECURITY DEFINER RPG RPCs</div>
-          <div class="chip db-3 is-planned" data-file="docs/stack/stack-docs-supabase.md" data-stage="Stage 5 ○">○ Supabase Auth PKCE &amp; Realtime</div>
-          <div class="chip db-4 is-planned" data-file="docs/stack/stack-docs-tauri.md" data-stage="Stage 5 ○">○ Tauri Store (Offline Queue)</div>
+          <div class="chip db-3" data-file="packages/api-client/src/auth.ts" data-stage="Stage 5 ✓">✓ PKCE Auth + 60s JWT Refresh</div>
+          <div class="chip db-4" data-file="packages/api-client/src/storage.ts" data-stage="Stage 5–6 ✓">✓ Tauri Store Adapter (auth/settings/cache)</div>
         </div>
       </div>
 
       <!-- Error Logging, Monitoring & Tests -->
       <div class="box comp-obs" style="margin-top:10px;">
-        <div style="font-weight:700;font-size:0.88rem;margin-bottom:8px;color:#fda4af;">Error Logging, Monitoring &amp; QA (Stages 2–4 Verified)</div>
+        <div style="font-weight:700;font-size:0.88rem;margin-bottom:8px;color:#fda4af;">Error Logging, Monitoring &amp; QA (Stages 1–6 Verified · 60/60 Pass)</div>
         <div class="obs-chips">
-          <div class="chip obs-1" data-file="services/worker-api/app/logging_setup.py" data-stage="Stage 3 ✓">✓ structlog JSON + Sentry 3.x Scrubber</div>
-          <div class="chip obs-2" data-file="services/worker-api/app/routers/health.py" data-stage="Stage 3 ✓">✓ Concurrent /health Sidecar Probes</div>
-          <div class="chip obs-3" data-file="services/worker-api/tests/test_rls_and_rpc.py" data-stage="Stage 2 ✓">✓ PGlite RLS/RPC Specs (6/6 Pass)</div>
-          <div class="chip obs-4" data-file="services/worker-api/tests/test_supabase_jwt.py" data-stage="Stage 3 ✓">✓ API/JWT/Sentry Specs (9/9 Pass)</div>
-          <div class="chip obs-3" data-file="services/worker-api/tests/test_videos_and_runner.py" data-stage="Stage 4 ✓">✓ Pipeline/Runner/SSE (13/13 Pass)</div>
+          <div class="chip obs-1" data-file="services/worker-api/app/logging_setup.py" data-stage="Stage 3 ✓">✓ structlog + Sentry 3.x Scrubber</div>
+          <div class="chip obs-2" data-file="packages/telemetry/src/telemetry.ts" data-stage="Stage 5 ✓">✓ @gate/telemetry (Lazy + ErrorBoundary)</div>
+          <div class="chip obs-3" data-file="services/worker-api/app/routers/health.py" data-stage="Stage 3 ✓">✓ Concurrent /health Sidecar Probes</div>
+          <div class="chip obs-4" data-file="services/worker-api/tests/test_rls_and_rpc.py" data-stage="Stage 2 ✓">✓ PGlite RLS/RPC (6/6)</div>
+          <div class="chip obs-3" data-file="services/worker-api/tests/test_supabase_jwt.py" data-stage="Stage 3 ✓">✓ API/JWT/Sentry (9/9)</div>
+          <div class="chip obs-4" data-file="services/worker-api/tests/test_videos_and_runner.py" data-stage="Stage 4 ✓">✓ Pipeline/SSE (13/13)</div>
+          <div class="chip obs-1" data-file="packages/api-client/src/__tests__/apiClient.test.ts" data-stage="Stage 5 ✓">✓ API Client + Telemetry (11/11)</div>
+          <div class="chip obs-2" data-file="apps/desktop-mobile/src/store/__tests__/rpgSlice.test.ts" data-stage="Stage 6 ✓">✓ Desktop + State Triad (14/14)</div>
         </div>
       </div>
     </div>
@@ -239,7 +248,7 @@
       <span class="swatch" style="background:#41ead4;"></span>
       <div>
         <strong>1. Frontend Workspace (#41ead4)</strong>
-        <span>✓ @gate/ui, ✓ stage1-playground; ○ @gate/assets, ○ Tauri UI</span>
+        <span>✓ @gate/ui, stage1-playground, desktop-mobile App/Settings/Tauri; ○ Stage 7 Arena &amp; @gate/assets</span>
         <div class="shade-bar"><i style="background:#12a28f"></i><i style="background:#18d9bf"></i><i style="background:#41ead4"></i><i style="background:#68eedc"></i><i style="background:#8ef2e5"></i></div>
       </div>
     </div>
@@ -248,7 +257,7 @@
       <span class="swatch" style="background:#ff9f1c;"></span>
       <div>
         <strong>2. State Triad &amp; RPG (#ff9f1c)</strong>
-        <span>✓ @gate/rpg-engine (4 modules); ○ TanStack Query, Zustand, Redux</span>
+        <span>✓ @gate/rpg-engine, queryClient.ts, uiStore.ts, rpgSlice.ts, useQuests, useSubmitAttempt, useJobRealtime</span>
         <div class="shade-bar"><i style="background:#a86200"></i><i style="background:#e08300"></i><i style="background:#ff9f1c"></i><i style="background:#ffb347"></i><i style="background:#ffc675"></i></div>
       </div>
     </div>
@@ -256,8 +265,8 @@
     <div class="leg-item">
       <span class="swatch" style="background:#067ddf;"></span>
       <div>
-        <strong>3. API, Config, JWKS &amp; Routes (#067ddf)</strong>
-        <span>✓ FastAPI main.py, supabase_jwt.py, config.py, /videos, /jobs, /pyqs; ○ @gate/api-client</span>
+        <strong>3. API, Config, JWKS &amp; Client (#067ddf)</strong>
+        <span>✓ FastAPI main.py, supabase_jwt.py, config.py, /videos, /jobs, /pyqs, @gate/api-client</span>
         <div class="shade-bar"><i style="background:#034a83"></i><i style="background:#067ddf"></i><i style="background:#48aafa"></i><i style="background:#a4d5fd"></i></div>
       </div>
     </div>
@@ -275,7 +284,7 @@
       <span class="swatch" style="background:#43ca00;"></span>
       <div>
         <strong>5. Platform DB &amp; Auth (#43ca00)</strong>
-        <span>✓ 001_initial_schema.sql, ✓ 002_rpg_rpcs.sql; ○ Client PKCE/Store</span>
+        <span>✓ 001_initial_schema.sql, 002_rpg_rpcs.sql, PKCE auth.ts, Tauri Store storage.ts</span>
         <div class="shade-bar"><i style="background:#226500"></i><i style="background:#43ca00"></i><i style="background:#75ff30"></i><i style="background:#b8ff95"></i></div>
       </div>
     </div>
@@ -284,7 +293,7 @@
       <span class="swatch" style="background:#de052f;"></span>
       <div>
         <strong>6. Logs, Monitoring &amp; QA (#de052f)</strong>
-        <span>✓ structlog + Sentry 3.x scrubber, ✓ /health, ✓ 28/28 Pytest + 7/7 Vitest</span>
+        <span>✓ structlog + Sentry 3.x, lazy @gate/telemetry, /health, 28/28 Pytest + 32/32 Vitest</span>
         <div class="shade-bar"><i style="background:#8b031d"></i><i style="background:#de052f"></i><i style="background:#f43f5e"></i><i style="background:#fb7185"></i></div>
       </div>
     </div>

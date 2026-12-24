@@ -1,1 +1,600 @@
-{"directed":true,"multigraph":false,"graph":{"schema_version":1,"graphify_version":"0.9.130"},"nodes":[{"id":"pkg_telemetry","label":"@gate/telemetry (@sentry/react + PostHog)","community":0,"component":"Logs, Obs & QA","confidence":"EXTRACTED","file_type":"code","node_type":"ui","norm_label":"@gate/telemetry (@sentry/react + posthog)","shade_idx":3,"source_file":"packages/telemetry/index.ts"},{"id":"tests_suite","label":"tests (Vitest + Pytest RLS/API + Playwright E2E)","community":0,"component":"Logs, Obs & QA","confidence":"EXTRACTED","file_type":"code","node_type":"test","norm_label":"tests (vitest + pytest rls/api + playwright e2e)","shade_idx":4,"source_file":"tests/README.md"},{"id":"store_zustand","label":"store/uiStore (Zustand 60fps Timer, SFX, Theme)","community":0,"component":"State & RPG","confidence":"EXTRACTED","file_type":"code","node_type":"store","norm_label":"store/uistore (zustand 60fps timer, sfx, theme)","shade_idx":3,"source_file":"apps/tauri-app/src/store/uiStore.ts"},{"id":"app_features","label":"features (today, roadmap, solve, boss, ingest)","community":0,"component":"UI & Frontend","confidence":"EXTRACTED","file_type":"code","node_type":"component","norm_label":"features (today, roadmap, solve, boss, ingest)","shade_idx":4,"source_file":"apps/tauri-app/src/features/index.ts"},{"id":"app_pages","label":"pages (Today, Roadmap, Arena, Boss, Settings)","community":0,"component":"UI & Frontend","confidence":"EXTRACTED","file_type":"code","node_type":"page","norm_label":"pages (today, roadmap, arena, boss, settings)","shade_idx":5,"source_file":"apps/tauri-app/src/pages/index.tsx"},{"id":"tauri_shell","label":"src-tauri (Windows .exe / M2 Android NDK .apk)","community":0,"component":"UI & Frontend","confidence":"EXTRACTED","file_type":"code","node_type":"module","norm_label":"src-tauri (windows .exe / m2 android ndk .apk)","shade_idx":2,"source_file":"apps/tauri-app/src-tauri/src/lib.rs"},{"id":"app_components","label":"components (QuestCard, TimerBar, NavShell)","community":1,"component":"UI & Frontend","confidence":"EXTRACTED","file_type":"code","node_type":"component","norm_label":"components (questcard, timerbar, navshell)","shade_idx":3,"source_file":"apps/tauri-app/src/components/index.ts"},{"id":"pkg_assets","label":"@gate/assets (Sprites, Icons, Instant SFX)","community":1,"component":"UI & Frontend","confidence":"EXTRACTED","file_type":"code","node_type":"ui","norm_label":"@gate/assets (sprites, icons, instant sfx)","shade_idx":1,"source_file":"packages/assets/index.ts"},{"id":"pkg_fonts","label":"@gate/fonts (Offline WOFF2 + KaTeX Fonts)","community":1,"component":"UI & Frontend","confidence":"EXTRACTED","file_type":"code","node_type":"ui","norm_label":"@gate/fonts (offline woff2 + katex fonts)","shade_idx":0,"source_file":"packages/assets/fonts/index.css"},{"id":"pkg_ui","label":"@gate/ui (Forge Tokens, Motion, KaTeX, Confetti)","community":1,"component":"UI & Frontend","confidence":"EXTRACTED","file_type":"code","node_type":"ui","norm_label":"@gate/ui (forge tokens, motion, katex, confetti)","shade_idx":2,"source_file":"packages/ui/index.ts"},{"id":"bg_worker","label":"background_jobs (Separate Worker: SKIP LOCKED)","community":2,"component":"AI & Workers","confidence":"EXTRACTED","file_type":"code","node_type":"async","norm_label":"background_jobs (separate worker: skip locked)","shade_idx":2,"source_file":"services/worker-api/app/jobs/worker.py"},{"id":"svc_notebook","label":"services/open_notebook (:5055 OpenRouter + PYQs)","community":2,"component":"AI & Workers","confidence":"EXTRACTED","file_type":"code","node_type":"module","norm_label":"services/open_notebook (:5055 openrouter + pyqs)","shade_idx":4,"source_file":"services/worker-api/app/services/open_notebook.py"},{"id":"svc_qgen","label":"services/question_gen (25m Chunks + Non-MCQ Gate)","community":2,"component":"AI & Workers","confidence":"EXTRACTED","file_type":"code","node_type":"module","norm_label":"services/question_gen (25m chunks + non-mcq gate)","shade_idx":5,"source_file":"services/worker-api/app/services/question_gen.py"},{"id":"svc_transcriber","label":"services/transcriber (yt-dlp + ffmpeg + Whisper HI/EN)","community":2,"component":"AI & Workers","confidence":"EXTRACTED","file_type":"code","node_type":"module","norm_label":"services/transcriber (yt-dlp + ffmpeg + whisper hi/en)","shade_idx":3,"source_file":"services/worker-api/app/services/transcriber.py"},{"id":"colab_batch","label":"colab (Night-Before Colab T4 Whisper -> JSON)","community":3,"component":"AI & Workers","confidence":"EXTRACTED","file_type":"code","node_type":"module","norm_label":"colab (night-before colab t4 whisper -> json)","shade_idx":0,"source_file":"colab/gate_whisper_batch.ipynb"},{"id":"db_supabase","label":"db/supabase (Postgres RLS + RPG RPCs + Realtime)","community":3,"component":"DB & Auth","confidence":"EXTRACTED","file_type":"code","node_type":"module","norm_label":"db/supabase (postgres rls + rpg rpcs + realtime)","shade_idx":1,"source_file":"supabase/migrations/001_initial_schema.sql"},{"id":"pkg_api","label":"@gate/api-client (Supabase PKCE + SSE + Upload)","community":3,"component":"Server & API","confidence":"EXTRACTED","file_type":"code","node_type":"api","norm_label":"@gate/api-client (supabase pkce + sse + upload)","shade_idx":1,"source_file":"packages/api-client/index.ts"},{"id":"srv_fastapi","label":"server (FastAPI :8000 REST + fetch-SSE)","community":3,"component":"Server & API","confidence":"EXTRACTED","file_type":"code","node_type":"api","norm_label":"server (fastapi :8000 rest + fetch-sse)","shade_idx":2,"source_file":"services/worker-api/app/main.py"},{"id":"err_logging","label":"error_logging (structlog Rotating JSON + Scrubber)","community":4,"component":"Logs, Obs & QA","confidence":"EXTRACTED","file_type":"code","node_type":"module","norm_label":"error_logging (structlog rotating json + scrubber)","shade_idx":1,"source_file":"services/worker-api/app/logging/setup.py"},{"id":"mon_obs","label":"monitoring (Sentry FastAPI + /health + PostHog)","community":4,"component":"Logs, Obs & QA","confidence":"EXTRACTED","file_type":"code","node_type":"module","norm_label":"monitoring (sentry fastapi + /health + posthog)","shade_idx":2,"source_file":"services/worker-api/app/monitoring/setup.py"},{"id":"mw_chain","label":"middleware (ReqID, CORS, RateLimit, JWKS, Errors)","community":4,"component":"Server & API","confidence":"EXTRACTED","file_type":"code","node_type":"api","norm_label":"middleware (reqid, cors, ratelimit, jwks, errors)","shade_idx":3,"source_file":"services/worker-api/app/middleware/chain.py"},{"id":"pkg_rpg","label":"@gate/rpg-engine (XP, Ranks, Boss DMG Math)","community":5,"component":"State & RPG","confidence":"EXTRACTED","file_type":"code","node_type":"store","norm_label":"@gate/rpg-engine (xp, ranks, boss dmg math)","shade_idx":1,"source_file":"packages/rpg-engine/index.ts"},{"id":"store_redux","label":"store/rpgSlice (Redux RPG Presentation + Badges)","community":5,"component":"State & RPG","confidence":"EXTRACTED","file_type":"code","node_type":"store","norm_label":"store/rpgslice (redux rpg presentation + badges)","shade_idx":4,"source_file":"apps/tauri-app/src/store/rpgSlice.ts"},{"id":"store_tq","label":"store/query (TanStack Query + Offline Queue)","community":5,"component":"State & RPG","confidence":"EXTRACTED","file_type":"code","node_type":"store","norm_label":"store/query (tanstack query + offline queue)","shade_idx":2,"source_file":"apps/tauri-app/src/store/queryClient.ts"}],"links":[{"source":"pkg_fonts","target":"pkg_assets","relation":"bundled_in","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"store_tq","target":"pkg_api","relation":"calls_backend","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"bg_worker","target":"db_supabase","relation":"claims_skip_locked","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"app_components","target":"app_features","relation":"composed_in","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"app_features","target":"store_zustand","relation":"drives_timer_sfx","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"srv_fastapi","target":"db_supabase","relation":"enqueues_jobs","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"pkg_assets","target":"pkg_ui","relation":"feeds_ui_assets","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"app_features","target":"store_tq","relation":"fetches_mutates","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"svc_notebook","target":"svc_qgen","relation":"generates_problems","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"srv_fastapi","target":"mw_chain","relation":"guards_requests","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"app_pages","target":"tauri_shell","relation":"hosted_in","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"pkg_api","target":"srv_fastapi","relation":"https_sse_upload","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"app_features","target":"app_pages","relation":"mounted_in","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"pkg_rpg","target":"store_redux","relation":"provides_math","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"bg_worker","target":"svc_notebook","relation":"queries_openrouter_pyqs","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"pkg_ui","target":"app_components","relation":"renders_primitives","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"mw_chain","target":"mon_obs","relation":"reports_sentry_metrics","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"bg_worker","target":"svc_transcriber","relation":"runs_whisper","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"pkg_api","target":"db_supabase","relation":"select_rpc_realtime","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"svc_transcriber","target":"svc_qgen","relation":"sends_segments","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"store_tq","target":"store_redux","relation":"syncs_rpg_state","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"tests_suite","target":"srv_fastapi","relation":"tests_api_rls","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"tests_suite","target":"app_features","relation":"tests_ui_e2e","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"pkg_telemetry","target":"app_pages","relation":"tracks_errors_funnels","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"colab_batch","target":"srv_fastapi","relation":"uploads_json","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"mw_chain","target":"err_logging","relation":"writes_json_logs","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"}],"hyperedges":[],"built_at_commit":"d5cfbaa05016c7ed553cf1f94809be8e9c8f471b"}
+{
+  "directed": true,
+  "multigraph": false,
+  "graph": {
+    "schema_version": 1,
+    "graphify_version": "0.9.130"
+  },
+  "nodes": [
+    {
+      "id": "pkg_telemetry",
+      "label": "\u2713 @gate/telemetry (Lazy Sentry + PostHog + ErrorBoundary)",
+      "community": 0,
+      "component": "Logs, Obs & QA",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "ui",
+      "norm_label": "\u2713 @gate/telemetry (lazy sentry + posthog + errorboundary)",
+      "shade_idx": 3,
+      "source_file": "packages/telemetry/src/index.ts",
+      "status": "implemented"
+    },
+    {
+      "id": "tests_suite",
+      "label": "\u2713 tests (32/32 Vitest + 28/28 Pytest PGlite/API/Pipeline)",
+      "community": 0,
+      "component": "Logs, Obs & QA",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "test",
+      "norm_label": "\u2713 tests (32/32 vitest + 28/28 pytest pglite/api/pipeline)",
+      "shade_idx": 4,
+      "source_file": "services/worker-api/tests/test_videos_and_runner.py",
+      "status": "implemented"
+    },
+    {
+      "id": "store_zustand",
+      "label": "\u2713 store/uiStore (Zustand 60fps Timer, SFX, Confetti, Theme)",
+      "community": 0,
+      "component": "State & RPG",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "store",
+      "norm_label": "\u2713 store/uistore (zustand 60fps timer, sfx, confetti, theme)",
+      "shade_idx": 3,
+      "source_file": "apps/desktop-mobile/src/store/uiStore.ts",
+      "status": "implemented"
+    },
+    {
+      "id": "app_features",
+      "label": "\u2713 features (AuthStatusBar, WorkerSettingsModal, ProbeBanner)",
+      "community": 0,
+      "component": "UI & Frontend",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "component",
+      "norm_label": "\u2713 features (authstatusbar, workersettingsmodal, probebanner)",
+      "shade_idx": 4,
+      "source_file": "apps/desktop-mobile/src/features/settings/WorkerSettingsModal.tsx",
+      "status": "implemented"
+    },
+    {
+      "id": "app_pages",
+      "label": "\u2713 desktop-mobile App & main.tsx (Stage 5-6 Providers)",
+      "community": 0,
+      "component": "UI & Frontend",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "page",
+      "norm_label": "\u2713 desktop-mobile app & main.tsx (stage 5-6 providers)",
+      "shade_idx": 5,
+      "source_file": "apps/desktop-mobile/src/App.tsx",
+      "status": "implemented"
+    },
+    {
+      "id": "tauri_shell",
+      "label": "\u2713 src-tauri (Windows .exe CI PASS / M2 Android NDK)",
+      "community": 0,
+      "component": "UI & Frontend",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "module",
+      "norm_label": "\u2713 src-tauri (windows .exe ci pass / m2 android ndk)",
+      "shade_idx": 2,
+      "source_file": "apps/desktop-mobile/src-tauri/src/lib.rs",
+      "status": "implemented"
+    },
+    {
+      "id": "stage7_views",
+      "label": "\u25cb Stage 7 Views (TodayView, Roadmap, PaperSolveArena, Boss)",
+      "community": 0,
+      "component": "UI & Frontend",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "page",
+      "norm_label": "\u25cb stage 7 views (todayview, roadmap, papersolvearena, boss)",
+      "shade_idx": 1,
+      "source_file": "docs/superpowers/plans/2026-12-16-gate-xp-farmer.md",
+      "status": "planned"
+    },
+    {
+      "id": "pkg_playground",
+      "label": "\u2713 stage1-playground (Vite Interactive Sandbox)",
+      "community": 1,
+      "component": "UI & Frontend",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "component",
+      "norm_label": "\u2713 stage1-playground (vite interactive sandbox)",
+      "shade_idx": 3,
+      "source_file": "apps/stage1-playground/src/App.tsx",
+      "status": "implemented"
+    },
+    {
+      "id": "pkg_assets",
+      "label": "\u25cb @gate/assets (Offline WOFF2, KaTeX, SVG, SFX)",
+      "community": 1,
+      "component": "UI & Frontend",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "ui",
+      "norm_label": "\u25cb @gate/assets (offline woff2, katex, svg, sfx)",
+      "shade_idx": 1,
+      "source_file": "docs/superpowers/plans/2026-12-16-gate-xp-farmer.md",
+      "status": "planned"
+    },
+    {
+      "id": "pkg_ui",
+      "label": "\u2713 @gate/ui (Fiery Ocean Tokens, Badges, Bars)",
+      "community": 1,
+      "component": "UI & Frontend",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "ui",
+      "norm_label": "\u2713 @gate/ui (fiery ocean tokens, badges, bars)",
+      "shade_idx": 2,
+      "source_file": "packages/ui/src/index.ts",
+      "status": "implemented"
+    },
+    {
+      "id": "bg_worker",
+      "label": "\u2713 jobs/runner + worker (SKIP LOCKED, Semaphore 1, 15s Beat)",
+      "community": 2,
+      "component": "AI & Workers",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "async",
+      "norm_label": "\u2713 jobs/runner + worker (skip locked, semaphore 1, 15s beat)",
+      "shade_idx": 2,
+      "source_file": "services/worker-api/app/jobs/runner.py",
+      "status": "implemented"
+    },
+    {
+      "id": "svc_guard",
+      "label": "\u2713 pipeline/source_guard (UNC/Path Allowlist + SSRF Guard)",
+      "community": 2,
+      "component": "AI & Workers",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "module",
+      "norm_label": "\u2713 pipeline/source_guard (unc/path allowlist + ssrf guard)",
+      "shade_idx": 1,
+      "source_file": "services/worker-api/app/pipeline/source_guard.py",
+      "status": "implemented"
+    },
+    {
+      "id": "svc_transcriber",
+      "label": "\u2713 pipeline/transcriber (ffmpeg 16kHz + Whisper HI/EN)",
+      "community": 2,
+      "component": "AI & Workers",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "module",
+      "norm_label": "\u2713 pipeline/transcriber (ffmpeg 16khz + whisper hi/en)",
+      "shade_idx": 3,
+      "source_file": "services/worker-api/app/pipeline/transcriber.py",
+      "status": "implemented"
+    },
+    {
+      "id": "svc_notebook",
+      "label": "\u2713 pipeline/open_notebook + pyq_seeder (:5055 OpenRouter)",
+      "community": 2,
+      "component": "AI & Workers",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "module",
+      "norm_label": "\u2713 pipeline/open_notebook + pyq_seeder (:5055 openrouter)",
+      "shade_idx": 4,
+      "source_file": "services/worker-api/app/pipeline/open_notebook.py",
+      "status": "implemented"
+    },
+    {
+      "id": "svc_qgen",
+      "label": "\u2713 pipeline/question_gen (25m Chunks + Non-MCQ + Mermaid)",
+      "community": 2,
+      "component": "AI & Workers",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "module",
+      "norm_label": "\u2713 pipeline/question_gen (25m chunks + non-mcq + mermaid)",
+      "shade_idx": 5,
+      "source_file": "services/worker-api/app/pipeline/question_gen.py",
+      "status": "implemented"
+    },
+    {
+      "id": "colab_batch",
+      "label": "\u25cb colab (Optional Colab T4 Whisper -> JSON)",
+      "community": 2,
+      "component": "AI & Workers",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "module",
+      "norm_label": "\u25cb colab (optional colab t4 whisper -> json)",
+      "shade_idx": 0,
+      "source_file": "docs/superpowers/plans/2026-12-16-gate-xp-farmer.md",
+      "status": "planned"
+    },
+    {
+      "id": "db_supabase",
+      "label": "\u2713 supabase/migrations (8 Tables, SELECT RLS, 3 RPCs)",
+      "community": 3,
+      "component": "DB & Auth",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "module",
+      "norm_label": "\u2713 supabase/migrations (8 tables, select rls, 3 rpcs)",
+      "shade_idx": 1,
+      "source_file": "supabase/migrations/001_initial_schema.sql",
+      "status": "implemented"
+    },
+    {
+      "id": "db_rpcs",
+      "label": "\u2713 002_rpg_rpcs (ensure_profile, streak, award_attempt_xp)",
+      "community": 3,
+      "component": "DB & Auth",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "module",
+      "norm_label": "\u2713 002_rpg_rpcs (ensure_profile, streak, award_attempt_xp)",
+      "shade_idx": 2,
+      "source_file": "supabase/migrations/002_rpg_rpcs.sql",
+      "status": "implemented"
+    },
+    {
+      "id": "pkg_api",
+      "label": "\u2713 @gate/api-client (Tauri Store, PKCE, fetch-SSE, WorkerClient)",
+      "community": 3,
+      "component": "Server & API",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "api",
+      "norm_label": "\u2713 @gate/api-client (tauri store, pkce, fetch-sse, workerclient)",
+      "shade_idx": 1,
+      "source_file": "packages/api-client/src/index.ts",
+      "status": "implemented"
+    },
+    {
+      "id": "srv_fastapi",
+      "label": "\u2713 app/main + routers (/videos, /jobs SSE ping=25, /pyqs)",
+      "community": 3,
+      "component": "Server & API",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "api",
+      "norm_label": "\u2713 app/main + routers (/videos, /jobs sse ping=25, /pyqs)",
+      "shade_idx": 2,
+      "source_file": "services/worker-api/app/main.py",
+      "status": "implemented"
+    },
+    {
+      "id": "err_logging",
+      "label": "\u2713 app/logging_setup (structlog JSON + Sentry 3.x Scrubber)",
+      "community": 4,
+      "component": "Logs, Obs & QA",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "module",
+      "norm_label": "\u2713 app/logging_setup (structlog json + sentry 3.x scrubber)",
+      "shade_idx": 1,
+      "source_file": "services/worker-api/app/logging_setup.py",
+      "status": "implemented"
+    },
+    {
+      "id": "mon_obs",
+      "label": "\u2713 app/routers/health (Concurrent Sidecar /health Probes)",
+      "community": 4,
+      "component": "Logs, Obs & QA",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "module",
+      "norm_label": "\u2713 app/routers/health (concurrent sidecar /health probes)",
+      "shade_idx": 2,
+      "source_file": "services/worker-api/app/routers/health.py",
+      "status": "implemented"
+    },
+    {
+      "id": "mw_chain",
+      "label": "\u2713 app/auth/supabase_jwt (ES256/RS256 JWKS Guard) + config",
+      "community": 4,
+      "component": "Server & API",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "api",
+      "norm_label": "\u2713 app/auth/supabase_jwt (es256/rs256 jwks guard) + config",
+      "shade_idx": 3,
+      "source_file": "services/worker-api/app/auth/supabase_jwt.py",
+      "status": "implemented"
+    },
+    {
+      "id": "pkg_rpg",
+      "label": "\u2713 @gate/rpg-engine (progression, mapper, reward, natGrader)",
+      "community": 5,
+      "component": "State & RPG",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "store",
+      "norm_label": "\u2713 @gate/rpg-engine (progression, mapper, reward, natgrader)",
+      "shade_idx": 1,
+      "source_file": "packages/rpg-engine/src/index.ts",
+      "status": "implemented"
+    },
+    {
+      "id": "store_tq",
+      "label": "\u2713 lib/queryClient + hooks/useQuests,useSubmitAttempt,useJobRealtime",
+      "community": 5,
+      "component": "State & RPG",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "store",
+      "norm_label": "\u2713 lib/queryclient + hooks/usequests,usesubmitattempt,usejobrealtime",
+      "shade_idx": 2,
+      "source_file": "apps/desktop-mobile/src/lib/queryClient.ts",
+      "status": "implemented"
+    },
+    {
+      "id": "store_redux",
+      "label": "\u2713 store/rpgSlice + rpgState (Deterministic RPG + Badges)",
+      "community": 5,
+      "component": "State & RPG",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "store",
+      "norm_label": "\u2713 store/rpgslice + rpgstate (deterministic rpg + badges)",
+      "shade_idx": 4,
+      "source_file": "apps/desktop-mobile/src/store/rpgSlice.ts",
+      "status": "implemented"
+    }
+  ],
+  "links": [
+    {
+      "source": "pkg_assets",
+      "target": "pkg_ui",
+      "relation": "planned_feeds_assets",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "pkg_ui",
+      "target": "pkg_playground",
+      "relation": "renders_sandbox",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "pkg_rpg",
+      "target": "pkg_playground",
+      "relation": "math_sandbox",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "pkg_ui",
+      "target": "app_features",
+      "relation": "renders_primitives",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "app_features",
+      "target": "app_pages",
+      "relation": "mounted_in",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "app_pages",
+      "target": "tauri_shell",
+      "relation": "hosted_in",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "stage7_views",
+      "target": "app_pages",
+      "relation": "planned_mount",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "stage7_views",
+      "target": "store_tq",
+      "relation": "planned_hooks",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "stage7_views",
+      "target": "store_zustand",
+      "relation": "planned_timer_sfx",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "pkg_telemetry",
+      "target": "app_pages",
+      "relation": "wraps_error_boundary",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "pkg_rpg",
+      "target": "store_redux",
+      "relation": "provides_math",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "store_tq",
+      "target": "store_redux",
+      "relation": "reconciles_rpg_state",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "store_tq",
+      "target": "store_zustand",
+      "relation": "triggers_confetti",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "store_tq",
+      "target": "pkg_api",
+      "relation": "calls_worker_and_rpc",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "pkg_api",
+      "target": "db_supabase",
+      "relation": "select_realtime",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "pkg_api",
+      "target": "db_rpcs",
+      "relation": "calls_security_definer",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "pkg_api",
+      "target": "srv_fastapi",
+      "relation": "https_sse_upload",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "srv_fastapi",
+      "target": "mw_chain",
+      "relation": "verifies_jwks",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "srv_fastapi",
+      "target": "mon_obs",
+      "relation": "exposes_health",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "mw_chain",
+      "target": "err_logging",
+      "relation": "scrubs_logs",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "srv_fastapi",
+      "target": "db_supabase",
+      "relation": "enqueues_jobs",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "bg_worker",
+      "target": "db_supabase",
+      "relation": "claims_skip_locked",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "bg_worker",
+      "target": "svc_guard",
+      "relation": "validates_source",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "svc_guard",
+      "target": "svc_transcriber",
+      "relation": "safe_audio_input",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "bg_worker",
+      "target": "svc_notebook",
+      "relation": "queries_openrouter_pyqs",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "svc_transcriber",
+      "target": "svc_qgen",
+      "relation": "sends_segments",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "svc_notebook",
+      "target": "svc_qgen",
+      "relation": "generates_problems",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "colab_batch",
+      "target": "srv_fastapi",
+      "relation": "planned_upload_json",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "tests_suite",
+      "target": "srv_fastapi",
+      "relation": "tests_api_pipeline",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "tests_suite",
+      "target": "store_tq",
+      "relation": "tests_state_triad",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "tests_suite",
+      "target": "app_features",
+      "relation": "tests_modal_a11y",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    }
+  ],
+  "hyperedges": [],
+  "built_at_commit": "9df26da50a4362aa5128ec0d1f89f15822d35991"
+}

@@ -1,1 +1,337 @@
-{"directed":true,"multigraph":false,"graph":{"schema_version":1,"graphify_version":"0.9.130"},"nodes":[{"id":"df_auth","label":"Supabase Auth PKCE (Tauri Store)","community":0,"component":"DB & Auth","confidence":"EXTRACTED","file_type":"code","node_type":"api","norm_label":"supabase auth pkce (tauri store)","shade_idx":1,"source_file":"packages/api-client/auth.ts"},{"id":"df_rpc","label":"Postgres RPC award_attempt_xp()","community":0,"component":"DB & Auth","confidence":"EXTRACTED","file_type":"code","node_type":"module","norm_label":"postgres rpc award_attempt_xp()","shade_idx":3,"source_file":"supabase/migrations/002_rpg_rpcs.sql"},{"id":"df_offline","label":"Offline Mutation Queue (Fixed UUID)","community":0,"component":"State & RPG","confidence":"EXTRACTED","file_type":"code","node_type":"store","norm_label":"offline mutation queue (fixed uuid)","shade_idx":2,"source_file":"apps/tauri-app/src/store/queryClient.ts"},{"id":"df_rpg_sync","label":"Redux RPG + SFX/Confetti + Telemetry","community":0,"component":"State & RPG","confidence":"EXTRACTED","file_type":"code","node_type":"store","norm_label":"redux rpg + sfx/confetti + telemetry","shade_idx":4,"source_file":"apps/tauri-app/src/store/rpgSlice.ts"},{"id":"df_arena","label":"PaperSolveArena (Timer + NAT Gate)","community":0,"component":"UI & Frontend","confidence":"EXTRACTED","file_type":"code","node_type":"ui","norm_label":"papersolvearena (timer + nat gate)","shade_idx":3,"source_file":"apps/tauri-app/src/features/solve.tsx"},{"id":"df_user","label":"Student (Windows .exe / M2 Android)","community":0,"component":"UI & Frontend","confidence":"EXTRACTED","file_type":"code","node_type":"ui","norm_label":"student (windows .exe / m2 android)","shade_idx":2,"source_file":"apps/tauri-app/src/pages/index.tsx"},{"id":"df_colab","label":"Colab T4 / Local Whisper (HI/EN)","community":1,"component":"AI & Workers","confidence":"EXTRACTED","file_type":"code","node_type":"module","norm_label":"colab t4 / local whisper (hi/en)","shade_idx":1,"source_file":"colab/gate_whisper_batch.ipynb"},{"id":"df_ingest","label":"FastAPI Ingest (/videos & /transcripts)","community":1,"component":"Server & API","confidence":"EXTRACTED","file_type":"code","node_type":"api","norm_label":"fastapi ingest (/videos & /transcripts)","shade_idx":2,"source_file":"services/worker-api/app/routers/videos.py"},{"id":"df_roadmap","label":"Roadmap Planner (Day T+1 Lectures)","community":1,"component":"UI & Frontend","confidence":"EXTRACTED","file_type":"code","node_type":"component","norm_label":"roadmap planner (day t+1 lectures)","shade_idx":4,"source_file":"apps/tauri-app/src/features/roadmap.tsx"},{"id":"df_qgate","label":"Non-MCQ Gate + Timestamp Extractor","community":2,"component":"AI & Workers","confidence":"EXTRACTED","file_type":"code","node_type":"module","norm_label":"non-mcq gate + timestamp extractor","shade_idx":5,"source_file":"services/worker-api/app/services/question_gen.py"},{"id":"df_db_quests","label":"Supabase quests + questions + transcripts","community":2,"component":"DB & Auth","confidence":"EXTRACTED","file_type":"code","node_type":"module","norm_label":"supabase quests + questions + transcripts","shade_idx":1,"source_file":"supabase/migrations/001_initial_schema.sql"},{"id":"df_realtime","label":"Supabase Realtime -> TanStack Cache","community":2,"component":"State & RPG","confidence":"EXTRACTED","file_type":"code","node_type":"store","norm_label":"supabase realtime -> tanstack cache","shade_idx":1,"source_file":"apps/tauri-app/src/hooks/useJobRealtime.ts"},{"id":"df_openrouter","label":"Open Notebook (:5055 -> OpenRouter)","community":3,"component":"AI & Workers","confidence":"EXTRACTED","file_type":"code","node_type":"module","norm_label":"open notebook (:5055 -> openrouter)","shade_idx":4,"source_file":"services/worker-api/app/services/open_notebook.py"},{"id":"df_pyqs","label":"GATE CSE 2010-2025 PYQ Notebooks","community":3,"component":"AI & Workers","confidence":"EXTRACTED","file_type":"code","node_type":"module","norm_label":"gate cse 2010-2025 pyq notebooks","shade_idx":3,"source_file":"services/worker-api/app/services/pyq_seeder.py"},{"id":"df_queue","label":"video_jobs Queue (SKIP LOCKED)","community":3,"component":"DB & Auth","confidence":"EXTRACTED","file_type":"code","node_type":"async","norm_label":"video_jobs queue (skip locked)","shade_idx":2,"source_file":"supabase/migrations/001_initial_schema.sql"}],"links":[{"source":"df_realtime","target":"df_arena","relation":"10_unlock_quest","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"df_user","target":"df_arena","relation":"11_paper_solve_rate","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"df_arena","target":"df_offline","relation":"12_queue_attempt","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"df_offline","target":"df_rpc","relation":"13_execute_rpc","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"df_rpc","target":"df_rpg_sync","relation":"14_update_xp_boss","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"df_user","target":"df_auth","relation":"1_pkce_login","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"df_auth","target":"df_roadmap","relation":"2_auth_session","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"df_roadmap","target":"df_colab","relation":"3a_night_before_whisper","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"df_colab","target":"df_ingest","relation":"3b_upload_segments_json","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"df_roadmap","target":"df_ingest","relation":"3c_youtube_or_local","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"df_ingest","target":"df_queue","relation":"4_enqueue_job","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"df_queue","target":"df_openrouter","relation":"5_claim_job","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"df_pyqs","target":"df_openrouter","relation":"6_pyq_context","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"df_openrouter","target":"df_qgate","relation":"7_raw_problems","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"df_qgate","target":"df_db_quests","relation":"8_save_questions","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"df_db_quests","target":"df_realtime","relation":"9_realtime_push","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"}],"hyperedges":[],"built_at_commit":"d5cfbaa05016c7ed553cf1f94809be8e9c8f471b"}
+{
+  "directed": true,
+  "multigraph": false,
+  "graph": {
+    "schema_version": 1,
+    "graphify_version": "0.9.130"
+  },
+  "nodes": [
+    {
+      "id": "df_auth",
+      "label": "\u2713 @gate/api-client PKCE Auth (Tauri Store)",
+      "community": 0,
+      "component": "DB & Auth",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "api",
+      "norm_label": "\u2713 @gate/api-client pkce auth (tauri store)",
+      "shade_idx": 1,
+      "source_file": "packages/api-client/src/auth.ts",
+      "status": "implemented"
+    },
+    {
+      "id": "df_rpc",
+      "label": "\u2713 Postgres RPC award_attempt_xp()",
+      "community": 0,
+      "component": "DB & Auth",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "module",
+      "norm_label": "\u2713 postgres rpc award_attempt_xp()",
+      "shade_idx": 3,
+      "source_file": "supabase/migrations/002_rpg_rpcs.sql",
+      "status": "implemented"
+    },
+    {
+      "id": "df_offline",
+      "label": "\u2713 queryClient + useSubmitAttempt (scope: attempts)",
+      "community": 0,
+      "component": "State & RPG",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "store",
+      "norm_label": "\u2713 queryclient + usesubmitattempt (scope: attempts)",
+      "shade_idx": 2,
+      "source_file": "apps/desktop-mobile/src/hooks/useSubmitAttempt.ts",
+      "status": "implemented"
+    },
+    {
+      "id": "df_rpg_sync",
+      "label": "\u2713 Redux rpgSlice + uiStore Confetti + Telemetry",
+      "community": 0,
+      "component": "State & RPG",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "store",
+      "norm_label": "\u2713 redux rpgslice + uistore confetti + telemetry",
+      "shade_idx": 4,
+      "source_file": "apps/desktop-mobile/src/store/rpgSlice.ts",
+      "status": "implemented"
+    },
+    {
+      "id": "df_arena",
+      "label": "\u25cb PaperSolveArena (Stage 7 Timer + NAT Gate)",
+      "community": 0,
+      "component": "UI & Frontend",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "ui",
+      "norm_label": "\u25cb papersolvearena (stage 7 timer + nat gate)",
+      "shade_idx": 3,
+      "source_file": "docs/superpowers/plans/2026-12-16-gate-xp-farmer.md",
+      "status": "planned"
+    },
+    {
+      "id": "df_user",
+      "label": "\u2713 Student Desktop Shell (Win .exe CI / \u25cb M2 Android)",
+      "community": 0,
+      "component": "UI & Frontend",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "ui",
+      "norm_label": "\u2713 student desktop shell (win .exe ci / \u25cb m2 android)",
+      "shade_idx": 2,
+      "source_file": "apps/desktop-mobile/src/App.tsx",
+      "status": "implemented"
+    },
+    {
+      "id": "df_colab",
+      "label": "\u2713 Local faster-whisper (HI/EN) / \u25cb Colab T4 JSON",
+      "community": 1,
+      "component": "AI & Workers",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "module",
+      "norm_label": "\u2713 local faster-whisper (hi/en) / \u25cb colab t4 json",
+      "shade_idx": 1,
+      "source_file": "services/worker-api/app/pipeline/transcriber.py",
+      "status": "implemented"
+    },
+    {
+      "id": "df_ingest",
+      "label": "\u2713 FastAPI Ingest (/videos, /upload, /transcripts)",
+      "community": 1,
+      "component": "Server & API",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "api",
+      "norm_label": "\u2713 fastapi ingest (/videos, /upload, /transcripts)",
+      "shade_idx": 2,
+      "source_file": "services/worker-api/app/routers/videos.py",
+      "status": "implemented"
+    },
+    {
+      "id": "df_roadmap",
+      "label": "\u25cb Roadmap Planner (Stage 7 Day T+1 Lectures)",
+      "community": 1,
+      "component": "UI & Frontend",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "component",
+      "norm_label": "\u25cb roadmap planner (stage 7 day t+1 lectures)",
+      "shade_idx": 4,
+      "source_file": "docs/superpowers/plans/2026-12-16-gate-xp-farmer.md",
+      "status": "planned"
+    },
+    {
+      "id": "df_qgate",
+      "label": "\u2713 LaTeX Repair + Solve-Required Gate + Mermaid",
+      "community": 2,
+      "component": "AI & Workers",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "module",
+      "norm_label": "\u2713 latex repair + solve-required gate + mermaid",
+      "shade_idx": 5,
+      "source_file": "services/worker-api/app/pipeline/question_gen.py",
+      "status": "implemented"
+    },
+    {
+      "id": "df_db_quests",
+      "label": "\u2713 Supabase quests + questions + video_transcripts",
+      "community": 2,
+      "component": "DB & Auth",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "module",
+      "norm_label": "\u2713 supabase quests + questions + video_transcripts",
+      "shade_idx": 1,
+      "source_file": "supabase/migrations/001_initial_schema.sql",
+      "status": "implemented"
+    },
+    {
+      "id": "df_realtime",
+      "label": "\u2713 useJobRealtime (video_jobs -> SSE Fallback)",
+      "community": 2,
+      "component": "State & RPG",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "store",
+      "norm_label": "\u2713 usejobrealtime (video_jobs -> sse fallback)",
+      "shade_idx": 1,
+      "source_file": "apps/desktop-mobile/src/hooks/useJobRealtime.ts",
+      "status": "implemented"
+    },
+    {
+      "id": "df_openrouter",
+      "label": "\u2713 Open Notebook (:5055 Native Win -> OpenRouter)",
+      "community": 3,
+      "component": "AI & Workers",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "module",
+      "norm_label": "\u2713 open notebook (:5055 native win -> openrouter)",
+      "shade_idx": 4,
+      "source_file": "services/worker-api/app/pipeline/open_notebook.py",
+      "status": "implemented"
+    },
+    {
+      "id": "df_pyqs",
+      "label": "\u2713 GATE CSE 2010-2025 PYQ Seeder (pypdf)",
+      "community": 3,
+      "component": "AI & Workers",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "module",
+      "norm_label": "\u2713 gate cse 2010-2025 pyq seeder (pypdf)",
+      "shade_idx": 3,
+      "source_file": "services/worker-api/app/pipeline/pyq_seeder.py",
+      "status": "implemented"
+    },
+    {
+      "id": "df_queue",
+      "label": "\u2713 video_jobs Queue (SKIP LOCKED + 15s Heartbeat)",
+      "community": 3,
+      "component": "DB & Auth",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "async",
+      "norm_label": "\u2713 video_jobs queue (skip locked + 15s heartbeat)",
+      "shade_idx": 2,
+      "source_file": "services/worker-api/app/jobs/pg_store.py",
+      "status": "implemented"
+    }
+  ],
+  "links": [
+    {
+      "source": "df_user",
+      "target": "df_auth",
+      "relation": "1_pkce_login",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "df_auth",
+      "target": "df_roadmap",
+      "relation": "2_auth_session",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "df_roadmap",
+      "target": "df_colab",
+      "relation": "3a_whisper_batch",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "df_colab",
+      "target": "df_ingest",
+      "relation": "3b_segments_json",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "df_roadmap",
+      "target": "df_ingest",
+      "relation": "3c_youtube_local",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "df_ingest",
+      "target": "df_queue",
+      "relation": "4_enqueue_job",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "df_queue",
+      "target": "df_openrouter",
+      "relation": "5_claim_job",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "df_pyqs",
+      "target": "df_openrouter",
+      "relation": "6_pyq_context",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "df_openrouter",
+      "target": "df_qgate",
+      "relation": "7_raw_problems",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "df_qgate",
+      "target": "df_db_quests",
+      "relation": "8_save_questions",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "df_db_quests",
+      "target": "df_realtime",
+      "relation": "9_realtime_or_sse",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "df_realtime",
+      "target": "df_arena",
+      "relation": "10_unlock_quest",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "df_user",
+      "target": "df_arena",
+      "relation": "11_paper_solve_rate",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "df_arena",
+      "target": "df_offline",
+      "relation": "12_queue_attempt",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "df_offline",
+      "target": "df_rpc",
+      "relation": "13_execute_rpc",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "df_rpc",
+      "target": "df_rpg_sync",
+      "relation": "14_reconcile_xp_boss",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    }
+  ],
+  "hyperedges": [],
+  "built_at_commit": "9df26da50a4362aa5128ec0d1f89f15822d35991"
+}

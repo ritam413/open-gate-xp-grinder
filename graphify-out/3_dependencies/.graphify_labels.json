@@ -1,5 +1,5 @@
 {
-  "0": "Backend & Worker DAG",
-  "1": "App Core, State & Shell",
-  "2": "UI & Feature Packages"
+  "0": "Python Worker DAG",
+  "1": "Desktop & State DAG",
+  "2": "UI Packages & Playground"
 }

@@ -1,1 +1,477 @@
-{"directed":true,"multigraph":false,"graph":{"schema_version":1,"graphify_version":"0.9.130"},"nodes":[{"id":"dep_py_jobs","label":"worker/background_jobs (SKIP LOCKED)","community":0,"component":"AI & Workers","confidence":"EXTRACTED","file_type":"code","node_type":"async","norm_label":"worker/background_jobs (skip locked)","shade_idx":2,"source_file":"services/worker-api/app/jobs/worker.py"},{"id":"dep_py_svc","label":"worker/services (Whisper, NB, PYQ)","community":0,"component":"AI & Workers","confidence":"EXTRACTED","file_type":"code","node_type":"module","norm_label":"worker/services (whisper, nb, pyq)","shade_idx":3,"source_file":"services/worker-api/app/services/index.py"},{"id":"dep_py_db","label":"worker/db (Supabase + Pool)","community":0,"component":"DB & Auth","confidence":"EXTRACTED","file_type":"code","node_type":"module","norm_label":"worker/db (supabase + pool)","shade_idx":1,"source_file":"services/worker-api/app/db/client.py"},{"id":"dep_py_log","label":"worker/error_logging (structlog)","community":0,"component":"Logs, Obs & QA","confidence":"EXTRACTED","file_type":"code","node_type":"module","norm_label":"worker/error_logging (structlog)","shade_idx":1,"source_file":"services/worker-api/app/logging/setup.py"},{"id":"dep_py_mon","label":"worker/monitoring (Sentry + PostHog)","community":0,"component":"Logs, Obs & QA","confidence":"EXTRACTED","file_type":"code","node_type":"module","norm_label":"worker/monitoring (sentry + posthog)","shade_idx":2,"source_file":"services/worker-api/app/monitoring/setup.py"},{"id":"dep_py_cfg","label":"worker/config (Pydantic Settings)","community":0,"component":"Server & API","confidence":"EXTRACTED","file_type":"code","node_type":"module","norm_label":"worker/config (pydantic settings)","shade_idx":0,"source_file":"services/worker-api/app/config.py"},{"id":"dep_py_mw","label":"worker/middleware (CORS, JWKS, Guard)","community":0,"component":"Server & API","confidence":"EXTRACTED","file_type":"code","node_type":"api","norm_label":"worker/middleware (cors, jwks, guard)","shade_idx":2,"source_file":"services/worker-api/app/middleware/chain.py"},{"id":"dep_py_srv","label":"worker/server (FastAPI Routers)","community":0,"component":"Server & API","confidence":"EXTRACTED","file_type":"code","node_type":"api","norm_label":"worker/server (fastapi routers)","shade_idx":3,"source_file":"services/worker-api/app/main.py"},{"id":"dep_telemetry","label":"@gate/telemetry (Sentry + PostHog)","community":1,"component":"Logs, Obs & QA","confidence":"EXTRACTED","file_type":"code","node_type":"module","norm_label":"@gate/telemetry (sentry + posthog)","shade_idx":3,"source_file":"packages/telemetry/index.ts"},{"id":"dep_api","label":"@gate/api-client (Supabase + SSE)","community":1,"component":"Server & API","confidence":"EXTRACTED","file_type":"code","node_type":"api","norm_label":"@gate/api-client (supabase + sse)","shade_idx":2,"source_file":"packages/api-client/index.ts"},{"id":"dep_rpg","label":"@gate/rpg-engine (Pure Math)","community":1,"component":"State & RPG","confidence":"EXTRACTED","file_type":"code","node_type":"store","norm_label":"@gate/rpg-engine (pure math)","shade_idx":1,"source_file":"packages/rpg-engine/index.ts"},{"id":"dep_store","label":"store (TanStack + Zustand + Redux)","community":1,"component":"State & RPG","confidence":"EXTRACTED","file_type":"code","node_type":"store","norm_label":"store (tanstack + zustand + redux)","shade_idx":2,"source_file":"apps/tauri-app/src/store/index.ts"},{"id":"dep_pages","label":"pages (Route Views)","community":1,"component":"UI & Frontend","confidence":"EXTRACTED","file_type":"code","node_type":"page","norm_label":"pages (route views)","shade_idx":5,"source_file":"apps/tauri-app/src/pages/index.tsx"},{"id":"dep_tauri","label":"src-tauri (Rust Shell)","community":1,"component":"UI & Frontend","confidence":"EXTRACTED","file_type":"code","node_type":"module","norm_label":"src-tauri (rust shell)","shade_idx":1,"source_file":"apps/tauri-app/src-tauri/src/lib.rs"},{"id":"dep_assets","label":"@gate/assets (Fonts, SFX, Sprites)","community":2,"component":"UI & Frontend","confidence":"EXTRACTED","file_type":"code","node_type":"ui","norm_label":"@gate/assets (fonts, sfx, sprites)","shade_idx":0,"source_file":"packages/assets/index.ts"},{"id":"dep_components","label":"components (App UI)","community":2,"component":"UI & Frontend","confidence":"EXTRACTED","file_type":"code","node_type":"component","norm_label":"components (app ui)","shade_idx":3,"source_file":"apps/tauri-app/src/components/index.ts"},{"id":"dep_features","label":"features (Domain Modules)","community":2,"component":"UI & Frontend","confidence":"EXTRACTED","file_type":"code","node_type":"component","norm_label":"features (domain modules)","shade_idx":4,"source_file":"apps/tauri-app/src/features/index.ts"},{"id":"dep_ui","label":"@gate/ui (Primitives + KaTeX)","community":2,"component":"UI & Frontend","confidence":"EXTRACTED","file_type":"code","node_type":"ui","norm_label":"@gate/ui (primitives + katex)","shade_idx":2,"source_file":"packages/ui/index.ts"}],"links":[{"source":"dep_pages","target":"dep_features","relation":"composes","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"dep_store","target":"dep_rpg","relation":"computes","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"dep_py_jobs","target":"dep_py_svc","relation":"executes","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"dep_components","target":"dep_ui","relation":"extends","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"dep_store","target":"dep_api","relation":"fetches","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"dep_tauri","target":"dep_pages","relation":"hosts","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"dep_ui","target":"dep_assets","relation":"imports","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"dep_py_srv","target":"dep_py_mon","relation":"instruments","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"dep_py_mw","target":"dep_py_log","relation":"logs","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"dep_py_svc","target":"dep_py_log","relation":"logs","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"dep_py_srv","target":"dep_py_mw","relation":"mounts","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"dep_py_jobs","target":"dep_py_db","relation":"polls","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"dep_py_srv","target":"dep_py_db","relation":"queries","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"dep_py_db","target":"dep_py_cfg","relation":"reads","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"dep_py_log","target":"dep_py_cfg","relation":"reads","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"dep_py_mon","target":"dep_py_cfg","relation":"reads","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"dep_py_mw","target":"dep_py_cfg","relation":"reads","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"dep_py_svc","target":"dep_py_cfg","relation":"reads","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"dep_features","target":"dep_ui","relation":"renders","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"dep_py_jobs","target":"dep_py_mon","relation":"reports","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"dep_api","target":"dep_telemetry","relation":"reports_errors","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"dep_features","target":"dep_store","relation":"selects_mutates","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"dep_features","target":"dep_components","relation":"uses","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"},{"source":"dep_pages","target":"dep_telemetry","relation":"wraps","confidence":"EXTRACTED","confidence_score":1.0,"source_file":"architecture/spec.md"}],"hyperedges":[],"built_at_commit":"d5cfbaa05016c7ed553cf1f94809be8e9c8f471b"}
+{
+  "directed": true,
+  "multigraph": false,
+  "graph": {
+    "schema_version": 1,
+    "graphify_version": "0.9.130"
+  },
+  "nodes": [
+    {
+      "id": "dep_py_jobs",
+      "label": "\u2713 worker/jobs (runner, pg_store, rest_store, worker)",
+      "community": 0,
+      "component": "AI & Workers",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "async",
+      "norm_label": "\u2713 worker/jobs (runner, pg_store, rest_store, worker)",
+      "shade_idx": 2,
+      "source_file": "services/worker-api/app/jobs/runner.py",
+      "status": "implemented"
+    },
+    {
+      "id": "dep_py_svc",
+      "label": "\u2713 worker/pipeline (guard, whisper, NB, PYQ, qgen)",
+      "community": 0,
+      "component": "AI & Workers",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "module",
+      "norm_label": "\u2713 worker/pipeline (guard, whisper, nb, pyq, qgen)",
+      "shade_idx": 3,
+      "source_file": "services/worker-api/app/pipeline/question_gen.py",
+      "status": "implemented"
+    },
+    {
+      "id": "dep_py_db",
+      "label": "\u2713 supabase/migrations (schema + RLS + RPCs)",
+      "community": 0,
+      "component": "DB & Auth",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "module",
+      "norm_label": "\u2713 supabase/migrations (schema + rls + rpcs)",
+      "shade_idx": 1,
+      "source_file": "supabase/migrations/001_initial_schema.sql",
+      "status": "implemented"
+    },
+    {
+      "id": "dep_py_log",
+      "label": "\u2713 worker/logging_setup (structlog + Sentry scrubber)",
+      "community": 0,
+      "component": "Logs, Obs & QA",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "module",
+      "norm_label": "\u2713 worker/logging_setup (structlog + sentry scrubber)",
+      "shade_idx": 1,
+      "source_file": "services/worker-api/app/logging_setup.py",
+      "status": "implemented"
+    },
+    {
+      "id": "dep_py_mon",
+      "label": "\u2713 worker/routers/health (Sidecar Probes)",
+      "community": 0,
+      "component": "Logs, Obs & QA",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "module",
+      "norm_label": "\u2713 worker/routers/health (sidecar probes)",
+      "shade_idx": 2,
+      "source_file": "services/worker-api/app/routers/health.py",
+      "status": "implemented"
+    },
+    {
+      "id": "dep_py_cfg",
+      "label": "\u2713 worker/config (Settings + Allowlists)",
+      "community": 0,
+      "component": "Server & API",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "module",
+      "norm_label": "\u2713 worker/config (settings + allowlists)",
+      "shade_idx": 0,
+      "source_file": "services/worker-api/app/config.py",
+      "status": "implemented"
+    },
+    {
+      "id": "dep_py_auth",
+      "label": "\u2713 worker/auth/supabase_jwt (JWKS Guard)",
+      "community": 0,
+      "component": "Server & API",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "api",
+      "norm_label": "\u2713 worker/auth/supabase_jwt (jwks guard)",
+      "shade_idx": 2,
+      "source_file": "services/worker-api/app/auth/supabase_jwt.py",
+      "status": "implemented"
+    },
+    {
+      "id": "dep_py_srv",
+      "label": "\u2713 worker/main + routers (videos, jobs, pyqs)",
+      "community": 0,
+      "component": "Server & API",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "api",
+      "norm_label": "\u2713 worker/main + routers (videos, jobs, pyqs)",
+      "shade_idx": 3,
+      "source_file": "services/worker-api/app/main.py",
+      "status": "implemented"
+    },
+    {
+      "id": "dep_telemetry",
+      "label": "\u2713 @gate/telemetry (Lazy Sentry + PostHog)",
+      "community": 1,
+      "component": "Logs, Obs & QA",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "module",
+      "norm_label": "\u2713 @gate/telemetry (lazy sentry + posthog)",
+      "shade_idx": 3,
+      "source_file": "packages/telemetry/src/index.ts",
+      "status": "implemented"
+    },
+    {
+      "id": "dep_api",
+      "label": "\u2713 @gate/api-client (Storage, PKCE, SSE, Worker)",
+      "community": 1,
+      "component": "Server & API",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "api",
+      "norm_label": "\u2713 @gate/api-client (storage, pkce, sse, worker)",
+      "shade_idx": 2,
+      "source_file": "packages/api-client/src/index.ts",
+      "status": "implemented"
+    },
+    {
+      "id": "dep_rpg",
+      "label": "\u2713 @gate/rpg-engine (Pure TS Math)",
+      "community": 1,
+      "component": "State & RPG",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "store",
+      "norm_label": "\u2713 @gate/rpg-engine (pure ts math)",
+      "shade_idx": 1,
+      "source_file": "packages/rpg-engine/src/index.ts",
+      "status": "implemented"
+    },
+    {
+      "id": "dep_store",
+      "label": "\u2713 desktop/src/store (uiStore, rpgSlice, rpgState)",
+      "community": 1,
+      "component": "State & RPG",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "store",
+      "norm_label": "\u2713 desktop/src/store (uistore, rpgslice, rpgstate)",
+      "shade_idx": 2,
+      "source_file": "apps/desktop-mobile/src/store/rpgSlice.ts",
+      "status": "implemented"
+    },
+    {
+      "id": "dep_qc",
+      "label": "\u2713 desktop/src/lib/queryClient + clients",
+      "community": 1,
+      "component": "State & RPG",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "store",
+      "norm_label": "\u2713 desktop/src/lib/queryclient + clients",
+      "shade_idx": 3,
+      "source_file": "apps/desktop-mobile/src/lib/queryClient.ts",
+      "status": "implemented"
+    },
+    {
+      "id": "dep_hooks",
+      "label": "\u2713 desktop/src/hooks (useQuests, useSubmit, useJobRealtime)",
+      "community": 1,
+      "component": "State & RPG",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "store",
+      "norm_label": "\u2713 desktop/src/hooks (usequests, usesubmit, usejobrealtime)",
+      "shade_idx": 4,
+      "source_file": "apps/desktop-mobile/src/hooks/useQuests.ts",
+      "status": "implemented"
+    },
+    {
+      "id": "dep_pages",
+      "label": "\u2713 desktop/src/main.tsx + App.tsx",
+      "community": 1,
+      "component": "UI & Frontend",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "page",
+      "norm_label": "\u2713 desktop/src/main.tsx + app.tsx",
+      "shade_idx": 5,
+      "source_file": "apps/desktop-mobile/src/main.tsx",
+      "status": "implemented"
+    },
+    {
+      "id": "dep_tauri",
+      "label": "\u2713 desktop/src-tauri (Rust Shell, Win CI PASS)",
+      "community": 1,
+      "component": "UI & Frontend",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "module",
+      "norm_label": "\u2713 desktop/src-tauri (rust shell, win ci pass)",
+      "shade_idx": 1,
+      "source_file": "apps/desktop-mobile/src-tauri/src/lib.rs",
+      "status": "implemented"
+    },
+    {
+      "id": "dep_features",
+      "label": "\u2713 desktop/src/features (AuthStatusBar, SettingsModal)",
+      "community": 2,
+      "component": "UI & Frontend",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "component",
+      "norm_label": "\u2713 desktop/src/features (authstatusbar, settingsmodal)",
+      "shade_idx": 4,
+      "source_file": "apps/desktop-mobile/src/features/settings/WorkerSettingsModal.tsx",
+      "status": "implemented"
+    },
+    {
+      "id": "dep_ui",
+      "label": "\u2713 @gate/ui (Fiery Ocean Primitives)",
+      "community": 2,
+      "component": "UI & Frontend",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "ui",
+      "norm_label": "\u2713 @gate/ui (fiery ocean primitives)",
+      "shade_idx": 2,
+      "source_file": "packages/ui/src/index.ts",
+      "status": "implemented"
+    },
+    {
+      "id": "dep_playground",
+      "label": "\u2713 apps/stage1-playground (Vite Sandbox)",
+      "community": 2,
+      "component": "UI & Frontend",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "node_type": "component",
+      "norm_label": "\u2713 apps/stage1-playground (vite sandbox)",
+      "shade_idx": 3,
+      "source_file": "apps/stage1-playground/src/App.tsx",
+      "status": "implemented"
+    }
+  ],
+  "links": [
+    {
+      "source": "dep_py_srv",
+      "target": "dep_py_auth",
+      "relation": "verifies_jwt",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "dep_py_srv",
+      "target": "dep_py_mon",
+      "relation": "mounts_health",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "dep_py_srv",
+      "target": "dep_py_jobs",
+      "relation": "enqueues_streams",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "dep_py_srv",
+      "target": "dep_py_log",
+      "relation": "logs",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "dep_py_srv",
+      "target": "dep_py_cfg",
+      "relation": "reads",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "dep_py_auth",
+      "target": "dep_py_cfg",
+      "relation": "reads",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "dep_py_mon",
+      "target": "dep_py_cfg",
+      "relation": "reads",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "dep_py_log",
+      "target": "dep_py_cfg",
+      "relation": "reads",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "dep_py_jobs",
+      "target": "dep_py_svc",
+      "relation": "executes",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "dep_py_jobs",
+      "target": "dep_py_db",
+      "relation": "polls_skip_locked",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "dep_py_jobs",
+      "target": "dep_py_cfg",
+      "relation": "reads",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "dep_py_svc",
+      "target": "dep_py_log",
+      "relation": "logs",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "dep_py_svc",
+      "target": "dep_py_cfg",
+      "relation": "reads",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "dep_tauri",
+      "target": "dep_pages",
+      "relation": "hosts",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "dep_pages",
+      "target": "dep_features",
+      "relation": "composes",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "dep_pages",
+      "target": "dep_store",
+      "relation": "provides_redux",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "dep_pages",
+      "target": "dep_qc",
+      "relation": "provides_query",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "dep_pages",
+      "target": "dep_telemetry",
+      "relation": "wraps_boundary",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "dep_pages",
+      "target": "dep_ui",
+      "relation": "renders",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "dep_features",
+      "target": "dep_ui",
+      "relation": "renders",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "dep_features",
+      "target": "dep_hooks",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "dep_hooks",
+      "target": "dep_qc",
+      "relation": "uses_cache",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "dep_hooks",
+      "target": "dep_store",
+      "relation": "reconciles",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "dep_qc",
+      "target": "dep_api",
+      "relation": "uses_storage_adapter",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "dep_store",
+      "target": "dep_rpg",
+      "relation": "computes",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "dep_playground",
+      "target": "dep_ui",
+      "relation": "renders",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    },
+    {
+      "source": "dep_playground",
+      "target": "dep_rpg",
+      "relation": "computes",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/architecture/diagrams.md"
+    }
+  ],
+  "hyperedges": [],
+  "built_at_commit": "9df26da50a4362aa5128ec0d1f89f15822d35991"
+}

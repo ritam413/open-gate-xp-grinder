@@ -1,28 +1,28 @@
 [
   {
     "id": "sec-0",
-    "name": "Solve Loop & XP Sync",
+    "name": "Auth, Solve & RPG Sync",
     "communities": [
       0
     ]
   },
   {
     "id": "sec-1",
-    "name": "Roadmap & Ingest",
+    "name": "Ingest & Roadmap",
     "communities": [
       1
     ]
   },
   {
     "id": "sec-2",
-    "name": "Quest Store & Push",
+    "name": "Question Gate & Realtime",
     "communities": [
       2
     ]
   },
   {
     "id": "sec-3",
-    "name": "OpenRouter & PYQ RAG",
+    "name": "Open Notebook & PYQ Queue",
     "communities": [
       3
     ]
