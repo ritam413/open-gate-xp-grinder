@@ -15,12 +15,18 @@
     "@gate/rpg-engine": "workspace:*",
     "@gate/telemetry": "workspace:*",
     "@gate/ui": "workspace:*",
+    "@reduxjs/toolkit": "^2.17.0",
+    "@tanstack/query-async-storage-persister": "^5.108.9",
+    "@tanstack/react-query": "^5.108.9",
+    "@tanstack/react-query-persist-client": "^5.108.9",
     "@tauri-apps/api": "^2.5.0",
     "@tauri-apps/plugin-opener": "^2.2.7",
     "@tauri-apps/plugin-store": "^2.2.0",
     "lucide-react": "^0.511.0",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "react-redux": "^9.3.2",
+    "zustand": "^5.1.1"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.5.0",

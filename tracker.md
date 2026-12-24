@@ -598,3 +598,61 @@ Stage 5 is implemented, modularized under `AGENTS.md` caps, and verified across 
 1. When the user starts **Stage 6** (`Task 6`), read `context.md`, `features_implemented.md`, this entry, `docs/stack/stack-docs-react-state.md`, and `Task 6` in `docs/superpowers/plans/2026-12-16-gate-xp-farmer.md`.
 2. Reuse `@gate/rpg-engine` instead of duplicating `forgeMath.ts` inside `apps/desktop-mobile/src/store/` (the V3 plan predates the `@gate/rpg-engine` workspace split).
 3. Keep all Zustand stores strictly under `src/store/` with narrow selectors, and keep server data in TanStack Query only.
+
+
+## 2026-12-24 — Stage 5 Committed, Six Stage 6 Packages Installed & Plan/AGENTS Synced
+
+### Objective
+
+Clean-code refactor and comment Stage 5 before committing it cleanly, install all six Stage 6 state packages in `@gate/desktop-mobile`, and sync `docs/superpowers/plans/2026-12-16-gate-xp-farmer.md` and `AGENTS.md` to the current monorepo architecture.
+
+### Changes Made
+
+- **Stage 5 Commit (`5fbcb8e`)**: Committed 35 Stage 5 files (excluding `.vscode/`) after deduplicating `WorkerClient.openResponse`, adding JSDoc and plain-English `why` comments across `@gate/api-client`, `@gate/telemetry`, and `apps/desktop-mobile`, adding searchable UI color comments on icon colors in `AuthStatusBar.tsx` and `WorkerSettingsModal.tsx`, and adding error display to `WorkerSettingsModal`'s `handleSave`.
+- **Stage 6 Packages Installed (`apps/desktop-mobile/package.json`)**:
+  - `@tanstack/react-query` (`^5.108.9`)
+  - `@tanstack/query-async-storage-persister` (`^5.108.9`)
+  - `@tanstack/react-query-persist-client` (`^5.108.9`)
+  - `zustand` (`^5.1.1`)
+  - `@reduxjs/toolkit` (`^2.17.0`)
+  - `react-redux` (`^9.3.2`)
+- **Architecture Docs Synced**:
+  - Updated `docs/superpowers/plans/2026-12-16-gate-xp-farmer.md`: replaced Docker Compose/local Windows build assumptions with native Windows Open Notebook + GitHub Actions `windows-latest`, updated `questions` schema (`options_json`, `diagram_mermaid`, solve-required `mcq`), replaced the stale file tree with the actual Turborepo workspace layout (`@gate/rpg-engine`, `@gate/ui`, `@gate/api-client`, `@gate/telemetry`), marked Task 0 complete (minus optional Colab notebook), and updated Task 6 to reuse `@gate/rpg-engine` and `createTauriStoreAdapter("query-cache.json")` with the six installed packages.
+  - Updated `AGENTS.md`: added Monorepo & Workspace Package Boundaries, State Triad Rules, Question Types, and Build Environment Constraints.
+
+### Files Changed
+
+- Committed in `5fbcb8e`: Stage 5 files (`packages/api-client/**`, `packages/telemetry/**`, `apps/desktop-mobile/**`, `.gitignore`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `context.md`, `features_implemented.md`, `tracker.md`).
+- Uncommitted working tree (post-commit prep for Stage 6): `apps/desktop-mobile/package.json`, `pnpm-lock.yaml`, `docs/superpowers/plans/2026-12-16-gate-xp-farmer.md`, `AGENTS.md`, `tracker.md`.
+
+### Verification
+
+- Stage 5 post-refactor checks: `pnpm typecheck` (`10/10`), `pnpm test` (`9/9` tasks, `20/20` Vitest), `pnpm build` (`6/6`), line-count audit (all helpers `<= 118`, components `<= 174`, `App.tsx` `200 <= 250`).
+- Stage 6 dependency install: `pnpm --filter @gate/desktop-mobile add ...` -> PASS (`Lockfile passes supply-chain policies`, exit `0`).
+- Post-install checks: `pnpm --filter @gate/desktop-mobile typecheck` -> PASS; `pnpm --filter @gate/desktop-mobile test` -> PASS (`2/2`).
+
+### Current State
+
+Stage 5 (`5fbcb8e`) and all post-feature review fixes (below) are verified. All six Stage 6 state packages are installed, and both `AGENTS.md` and `docs/superpowers/plans/2026-12-16-gate-xp-farmer.md` match the current workspace architecture.
+
+### Post-Feature Review Fixes Implemented (2026-12-24)
+
+- **Lazy Telemetry & Zero-Dep ErrorBoundary (`@gate/telemetry`):** Replaced static `@sentry/react` and `posthog-js` imports in `packages/telemetry/src/telemetry.ts` with conditional dynamic `import()` (run concurrently via `Promise.all` only when keys exist) and added a zero-dependency React 19 `TelemetryErrorBoundary` in `packages/telemetry/src/ErrorBoundary.tsx`. Updated `apps/desktop-mobile/src/lib/clients.ts` and `main.tsx` to invoke `void initAppTelemetry()` without blocking render.
+  - **Measured Vite bundle impact (`@gate/desktop-mobile`):** main chunk dropped from `935.77 kB` (`290.43 kB` gzip) to `489.10 kB` (`141.20 kB` gzip), eliminating the >500 kB chunk warning; Sentry and PostHog now emit separate async chunks loaded only when keys are configured.
+- **Modal Accessibility (`@gate/desktop-mobile`):** Extracted `apps/desktop-mobile/src/hooks/useModalFocus.ts` (`63` lines) handling initial input focus, `Escape` dismissal, `Tab`/`Shift+Tab` focus trapping, and restoring focus to the trigger element on close. Wired `useId()` and `useModalFocus` into `WorkerSettingsModal.tsx` (`176 <= 180` lines).
+- **App Cleanups (`apps/desktop-mobile/src/App.tsx`):** Added lazy `useState(() => getActiveWorkerBaseUrl())`, ternary `{authMessage ? ... : null}`, `try/catch` error surfacing in `handleSignOut`, and one-shot `?code=` PKCE callback exchange via `handleAuthCallbackUrl` (stripping query params after exchange; native Tauri loopback/deep-link listener remains pending live Supabase OAuth).
+- **Tests Added/Updated:** Updated `telemetry.test.ts` for async lazy initialization (`3/3` pass) and added `3` new Vitest cases in `WorkerSettingsModal.test.tsx` (`5/5` pass) covering invalid `javascript:` scheme rejection, `onSave` failure keeping the modal open with an alert, and `Escape` + focus entry/return.
+- **Verification (after all edits):** `pnpm typecheck` (`10/10`), `pnpm test` (`9/9` tasks, `23/23` Vitest: `5` rpg-engine + `2` ui + `8` api-client + `3` telemetry + `5` desktop-mobile), `pnpm build` (`6/6`), and line-count caps (`ErrorBoundary.tsx` `37`, `telemetry.ts` `92`, `useModalFocus.ts` `63`, `WorkerSettingsModal.tsx` `176`, `App.tsx` `217`).
+- **Remaining Deferred Note:** Handle `localStorage.setItem` `QuotaExceededError` gracefully when implementing Stage 6's `query-cache.json` persistence adapter (and add native OS loopback listener when connecting live Supabase OAuth).
+
+### Remaining Work
+
+- Optional: push `main` (`5fbcb8e`) to `origin/main` and commit the Stage 6 package install + doc updates (`package.json`, `pnpm-lock.yaml`, `AGENTS.md`, `2026-12-16-gate-xp-farmer.md`, `tracker.md`).
+- **Stage 6 (`Task 6`)**: Implement `queryClient.ts`, `src/store/uiStore.ts`, `src/store/rpgSlice.ts` (reusing `@gate/rpg-engine`), `src/store/store.ts`, `src/hooks/useQuests.ts`, `src/hooks/useJobRealtime.ts`, and `src/store/__tests__/rpgSlice.test.ts`.
+- Note: `pnpm` flagged `@reduxjs/toolkit skills` and `posthog-js skills` as awaiting approval (non-blocking; do not approve blindly).
+
+### Next Agent Instructions
+
+1. Start **Stage 6** TDD by writing `apps/desktop-mobile/src/store/__tests__/rpgSlice.test.ts` first.
+2. Reuse `@gate/rpg-engine` and `createTauriStoreAdapter("query-cache.json", ...)` from `@gate/api-client`.
+3. Keep Zustand strictly in `src/store/uiStore.ts` with narrow selectors and keep server data in TanStack Query only.

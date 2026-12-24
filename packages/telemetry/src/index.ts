@@ -5,6 +5,9 @@ export {
 } from "./scrubber";
 export {
   TelemetryErrorBoundary,
+  type TelemetryErrorBoundaryProps,
+} from "./ErrorBoundary";
+export {
   captureEvent,
   captureException,
   initTelemetry,

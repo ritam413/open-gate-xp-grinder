@@ -4,9 +4,9 @@
 
 **Goal:** Build a cross-platform gamified GATE CSE study RPG (*The Forge* mechanics) starting with **Milestone 1 (Windows `.exe`)** and extending to **Milestone 2 (Android `.apk` + DeepTutor)** that ingests a daily lecture roadmap + pre-transcribed Hindi/Hinglish/English transcripts (local `faster-whisper` or Google Colab T4), grounds pen-and-paper problem generation in official 2010–2025 GATE CSE PYQs via `lfnovo/open-notebook` (OpenRouter), and syncs XP, FSRS/SM-2 reviews, streaks, and Weekly Boss battles through Supabase.
 
-**Architecture:** A **Tauri 2.0** shell (React 19 + TypeScript + Vite) hosts a ported React UI inspired by `ycianno/the-forge` using strict state boundaries (**TanStack Query v5** with persisted offline mutation queue as server-cache truth, **Zustand** for 60fps timer/audio/confetti UI state, **Redux Toolkit** for deterministic RPG presentation, achievement evaluation, and DevTools replay). **Supabase Auth (PKCE)** handles identity natively across Windows (localhost loopback PKCE) and Android (Milestone 2 Chrome Custom Tabs), driving `SELECT`-only RLS + `SECURITY DEFINER` Postgres RPCs and a **Python FastAPI** PC worker behind **Tailscale MagicDNS / Cloudflare Tunnel**.
+**Architecture:** A **Tauri 2.0** shell (`apps/desktop-mobile`, built for Windows `.exe`/`.msi` via GitHub Actions `windows-latest`) sits inside a **Turborepo + pnpm 12** workspace monorepo sharing `@gate/rpg-engine`, `@gate/ui`, `@gate/api-client`, and `@gate/telemetry`. Client state follows strict boundaries: **TanStack Query v5** with a persisted offline mutation queue (`createTauriStoreAdapter("query-cache.json")` from `@gate/api-client`) as server-cache truth, **Zustand** for 60fps timer/audio/confetti UI state under `src/store/`, and **Redux Toolkit** for deterministic RPG presentation reconciled from Postgres RPCs (reusing `@gate/rpg-engine`, never duplicating `forgeMath.ts`). **Supabase Auth (PKCE)** handles identity natively across Windows (localhost loopback PKCE) and Android (Milestone 2 Chrome Custom Tabs), driving `SELECT`-only RLS + `SECURITY DEFINER` Postgres RPCs and a **Python FastAPI** PC worker (`services/worker-api`) + separate `SKIP LOCKED` worker process (`python -m app.jobs.worker`). **Open Notebook** (`:5055` via OpenRouter) runs natively on Windows without Docker (`docs/guides/open-notebook-native-windows.md`).
 
-**Tech Stack:** Tauri 2.0 (`tauri-plugin-store`, `tauri-plugin-sentry`, `tauri-plugin-auth-session` in M2), React 19, TypeScript, Vite, Tailwind CSS, Framer Motion, KaTeX, TanStack Query v5 (`@tanstack/query-persist-client-core`), Zustand v5, Redux Toolkit v2, Supabase Auth + Postgres + Realtime, FastAPI, Python 3.12, `yt-dlp`, `ffmpeg`, `faster-whisper` (`large-v3-turbo`, local or Colab T4 export), `lfnovo/open-notebook` (`:5055` via **OpenRouter**), `HKUDS/DeepTutor` (`:8001`, Milestone 2 optional profile), Sentry (`@sentry/react`, `tauri-plugin-sentry`, `sentry-sdk[fastapi]`), `structlog`, PostHog (`posthog-js`, `posthog`).
+**Tech Stack:** Turborepo (`turbo@2.11.14`) + `pnpm@12.29.0`, Tauri 2.0 (`tauri-plugin-store`, `tauri-plugin-opener`, `tauri-plugin-auth-session` in M2), React 19, TypeScript, Vite, KaTeX + Mermaid (`diagram_mermaid`), `@tanstack/react-query`, `@tanstack/query-async-storage-persister`, `@tanstack/react-query-persist-client`, `zustand`, `@reduxjs/toolkit`, `react-redux`, Supabase Auth + Postgres + Realtime (optional in local preview mode), FastAPI, Python 3.12, `psycopg2-binary`, `pypdf`, `sse-starlette`, `yt-dlp`, `ffmpeg`, `faster-whisper` (`large-v3-turbo`), `lfnovo/open-notebook` (`:5055` via **OpenRouter**), `HKUDS/DeepTutor` (`:8001`, Milestone 2 optional), `@sentry/react`, `sentry-sdk`, `structlog`, `posthog-js`.
 
 **Spec & Review Provenance:** Derived from `/grill-me` sessions, hardened against `/council-review` (5-advisor DMAD) and `/adversarial-review` (7 CRITICAL, 9 HIGH, 2 MEDIUM findings), and finalized with Milestone 1/2 split, Supabase Auth, OpenRouter + Night-Before Colab/Local Whisper Roadmap, and GATE CSE PYQ grounding.
 
@@ -18,7 +18,7 @@
 - **No cookie-based auth in Tauri:** Tauri WebViews have isolated cookie jars; Supabase Auth uses **PKCE + Bearer JWTs** stored via `tauri-plugin-store`, verified by Supabase RLS (`auth.uid()`) and FastAPI (`PyJWKClient` against `<SUPABASE_URL>/auth/v1/.well-known/jwks.json`).
 - **Postgres-authoritative RPG state:** Client RLS on `user_profiles`, `boss_encounters`, `quests`, `questions`, `question_attempts`, and `study_roadmap` is **`SELECT`-only**; all XP, combo, Boss HP, streak-freeze, and Anki/FSRS writes execute atomically inside `SECURITY DEFINER` Postgres RPCs. Redux Toolkit consumes reconciled server snapshots and drives UI achievement/animation state—never acting as an independent source of XP truth.
 - **State ownership boundary:** Never put remote DB rows in Zustand; never put 60fps solve-timer ticks or audio/confetti queues in Redux or React Context.
-- **No MCQ-only output:** Question generation prompts MUST emit structured pen-and-paper GATE problems (`nat`, `derivation`, `proof`) grounded in the lecture transcript AND subject PYQs (`downloads/previous year papers/`), with `source_timestamp_sec`, `step_by_step_solution`, and `expected_answer`.
+- **Solve-required problems & diagrams:** Question generation prompts MUST emit structured pen-and-paper GATE problems (`nat`, solve-required `mcq` enforcing `options_json` JSON array with `>= 2` options, `derivation`, `proof`) grounded in the lecture transcript AND subject PYQs (`downloads/previous year papers/`), with `source_timestamp_sec`, `solution_md`, `expected_answer`, and optional `diagram_mermaid` for GATE-style Mermaid diagrams. Static SVGs live inside an `assets/` folder exported via `index.ts` (never inline `<svg>` in `.tsx`).
 - **Night-Before Roadmap & Offline Resilience:** Students can batch-transcribe next-day lectures locally or on **Google Colab T4** and upload the `.json`/`.md` transcript (`POST /api/v1/transcripts/ingest`) to pre-populate tomorrow's `study_roadmap` quests; all active quests/questions/attempts sync via Supabase and persist offline in `tauri-plugin-store`. Missed-day streak/HP penalties evaluate lazily server-side (`sync_daily_streak()`) using `user_profiles.iana_timezone`.
 - **Multilingual transcription:** Audio MUST be normalized to 16kHz mono WAV via `ffmpeg` and transcribed via `faster-whisper` with `vad_filter=True` and a GATE CSE Hinglish `initial_prompt` (handling `hi`, `en`, and Hinglish without drifting into Urdu script).
 - **Security & Observability:** Reject UNC paths (`\\...`) and restrict local video ingestion to `ALLOWED_LECTURE_DIRS` (plus multipart upload); restrict `yt-dlp` to `https://` allowlisted domains with private-IP DNS blocking; scrub `Bearer ...` patterns in `structlog` and Sentry `before_send`.
@@ -221,6 +221,8 @@ erDiagram
         uuid quest_id FK
         uuid user_id FK
         text question_type
+        jsonb options_json
+        text diagram_mermaid
         text prompt_md
         text solution_md
         text expected_answer
@@ -257,75 +259,74 @@ erDiagram
 
 ---
 
-## File Structure (New Monorepo: `gate-xp-farmer/`)
+## File Structure (Actual Turborepo Monorepo: `GATE PYQ/`)
 
 ```text
-gate-xp-farmer/
-├── docker-compose.yml                   # Open Notebook (127.0.0.1:5055, OpenRouter) + M2 DeepTutor profile
-├── .env.example                         # SUPABASE, OPENROUTER_API_KEY, SENTRY_DSN, POSTHOG, ALLOWED_LECTURE_DIRS
-├── colab/
-│   └── gate_whisper_batch.ipynb         # Free Colab T4 batch transcriber -> downloads JSON for Roadmap ingest
+GATE PYQ/
+├── .env.example                         # Optional SUPABASE, OPENROUTER, SENTRY, worker paths
+├── .github/workflows/build-windows.yml  # Cloud Windows .exe/.msi build on windows-latest (no local Rust needed)
+├── docs/guides/open-notebook-native-windows.md # Docker-free native Windows Open Notebook setup (:5055 / :8502)
+├── colab/                               # Pending: gate_whisper_batch.ipynb for Colab T4 transcript export
+├── packages/
+│   ├── rpg-engine/src/                  # [DONE Stage 1] Pure TS RPG math (replaces store/forgeMath.ts)
+│   │   ├── progression.ts               # xpForLevel (100*L^2), calculateLevelAndRank
+│   │   ├── subjectMapper.ts             # GATE CSE subject -> Mind / Craft / Discipline
+│   │   ├── rewardPreview.ts             # Preview Boss damage & XP breakdown
+│   │   ├── natGrader.ts                 # Float-tolerance-safe gradeNatAnswer
+│   │   ├── forgeMath.ts                 # 8-line compatibility barrel
+│   │   └── types.ts
+│   ├── ui/src/                          # [DONE Stage 1] Coolors Fiery Ocean tokens & RPG primitives
+│   │   ├── tokens.ts / tokens.css
+│   │   └── AttributeChip, RankBadge, XpBar, BossHpBar
+│   ├── api-client/src/                  # [DONE Stage 5] Shared auth, storage, SSE & worker client
+│   │   ├── storage.ts                   # createTauriStoreAdapter (localStorage / memory fallback)
+│   │   ├── supabase.ts                  # Optional PKCE Supabase client (null when unconfigured)
+│   │   ├── auth.ts                      # getValidBearerToken (60s buffer), PKCE loopback helpers
+│   │   ├── sse.ts                       # parseSseChunk (skips : keepalive comments)
+│   │   ├── workerTypes.ts               # WorkerApiError, normalizeWorkerBaseUrl, payloads
+│   │   └── workerClient.ts              # WorkerClient (shared openResponse helper + fetch-SSE)
+│   └── telemetry/src/                   # [DONE Stage 5] No-op-safe Sentry & PostHog wrappers
+│       ├── scrubber.ts                  # Regex Bearer/JWT/API-key/email scrubber
+│       └── telemetry.ts                 # initTelemetry, captureEvent, TelemetryErrorBoundary
 ├── apps/
-│   └── desktop-mobile/                  # Tauri 2.0 + React 19 + Vite client
-│       ├── package.json
-│       ├── tsconfig.json
-│       ├── vite.config.ts
-│       ├── src-tauri/
-│       │   ├── Cargo.toml               # tauri v2, store, sentry (minidump non-android), auth-session (M2)
-│       │   ├── tauri.conf.json
-│       │   ├── capabilities/default.json
-│       │   └── src/lib.rs
+│   ├── stage1-playground/               # [DONE Stage 1] Lightweight Vite preview (pnpm dev:stage1)
+│   └── desktop-mobile/                  # [Stage 5 DONE, Stage 6-7 NEXT] Tauri 2.0 + React 19 + Vite
+│       ├── package.json                 # Has 6 Stage 6 state packages installed
+│       ├── src-tauri/                   # tauri v2, plugin-store, plugin-opener (auth-session in M2)
 │       └── src/
-│           ├── main.tsx                 # Sentry + PostHog + Persisted QueryClient + Redux Provider
+│           ├── main.tsx                 # initAppTelemetry + TelemetryErrorBoundary (+ Stage 6 Providers)
+│           ├── App.tsx                  # Preview shell, AuthStatusBar, WorkerSettingsModal
 │           ├── lib/
-│           │   ├── auth.ts              # Supabase PKCE loopback (M1 Win) + Custom Tabs (M2 Android)
-│           │   ├── supabase.ts          # Supabase client backed by tauri-plugin-store
-│           │   ├── api.ts               # Configurable worker URL + fetch-SSE + transcript/video upload
-│           │   └── telemetry.ts         # Sentry ErrorBoundary (regex PII scrubber) + PostHog events
-│           ├── store/
+│           │   ├── config.ts            # Optional VITE_* runtime env reader
+│           │   └── clients.ts           # authStorage, settingsStorage, supabaseClient, workerClient
+│           ├── store/                   # [Stage 6 NEXT] No forgeMath.ts; reuse @gate/rpg-engine
 │           │   ├── uiStore.ts           # Zustand: solveTimer, soundEnabled, confettiQueue, activeTheme
 │           │   ├── rpgSlice.ts          # Redux Toolkit: reconciled RPG presentation, badges, DevTools
-│           │   ├── store.ts
-│           │   └── forgeMath.ts         # Documented XP curve, ranks, subject->attribute map
-│           ├── hooks/
-│           │   ├── useQuests.ts         # TanStack Query + offline-persisted serialized mutations
+│           │   └── store.ts             # configureStore + typed hooks
+│           ├── hooks/                   # [Stage 6 NEXT]
+│           │   ├── useQuests.ts         # TanStack Query + persisted query-cache.json offline queue
 │           │   └── useJobRealtime.ts    # Supabase Realtime (video_jobs/roadmap) + fetch-SSE fallback
 │           └── features/
-│               ├── today/TodayView.tsx
-│               ├── roadmap/RoadmapPlanner.tsx
-│               ├── solve/PaperSolveArena.tsx
-│               ├── boss/WeeklyBossCard.tsx
-│               ├── ingest/VideoIngestModal.tsx
-│               └── settings/WorkerSettingsModal.tsx
-├── services/
-│   └── worker-api/
-│       ├── pyproject.toml
-│       ├── app/
-│       │   ├── main.py                  # FastAPI + SentryAsgiMiddleware + Tauri CORS + lifespan reaper
-│       │   ├── config.py                # Pydantic settings (ALLOWED_LECTURE_DIRS, OPENROUTER, SUPABASE_JWKS)
-│       │   ├── logging_setup.py         # structlog JSON + request_id/job_id + regex Bearer scrubber
-│       │   ├── auth/supabase_jwt.py     # PyJWKClient ES256/RS256 verification against Supabase JWKS
-│       │   ├── routers/
-│       │   │   ├── videos.py            # /ingest, /upload, /transcripts/ingest, /jobs/{id}/stream, DELETE
-│       │   │   ├── pyqs.py              # POST /api/v1/pyqs/seed (indexes official GATE CSE PDFs by subject)
-│       │   │   └── health.py            # GET /health (Whisper, Open Notebook, OpenRouter, M2 DeepTutor)
-│       │   ├── pipeline/
-│       │   │   ├── transcriber.py       # URL/path security validation + ffmpeg 16kHz + faster-whisper
-│       │   │   ├── open_notebook.py     # Async httpx client (180s read timeout) for :5055
-│       │   │   ├── pyq_seeder.py        # Indexes GATE 2010-2025 CS PDFs into subject notebooks
-│       │   │   ├── deeptutor.py         # Milestone 2 optional client for :8001
-│       │   │   └── question_gen.py      # 25-min chunking + LaTeX sanitizer + non-MCQ Pydantic gate
-│       │   └── jobs/runner.py           # DB-backed worker queue, Semaphore(1), 15s heartbeat, CUDA cleanup
-│       └── tests/
-│           ├── test_rls_and_rpc.py
-│           ├── test_supabase_jwt.py
-│           ├── test_transcriber.py
-│           ├── test_open_notebook_client.py
-│           └── test_question_schema.py
-└── supabase/
-    └── migrations/
-        ├── 001_initial_schema.sql
-        └── 002_rpg_rpcs.sql             # ensure_user_profile, sync_daily_streak, award_attempt_xp
+│               ├── auth/AuthStatusBar.tsx             # [DONE Stage 5]
+│               ├── settings/ProbeStatusBanner.tsx     # [DONE Stage 5]
+│               ├── settings/WorkerSettingsModal.tsx   # [DONE Stage 5]
+│               ├── today/TodayView.tsx                # [Stage 7 NEXT]
+│               ├── roadmap/RoadmapPlanner.tsx         # [Stage 7 NEXT]
+│               ├── solve/PaperSolveArena.tsx          # [Stage 7 NEXT]
+│               ├── boss/WeeklyBossCard.tsx            # [Stage 7 NEXT]
+│               └── ingest/VideoIngestModal.tsx        # [Stage 7 NEXT]
+├── services/worker-api/                 # [DONE Stage 3-4] FastAPI + separate SKIP LOCKED worker
+│   ├── pyproject.toml
+│   ├── app/
+│   │   ├── main.py, config.py, logging_setup.py
+│   │   ├── auth/supabase_jwt.py         # PyJWKClient ES256/RS256 verification
+│   │   ├── routers/                     # health.py, schemas.py, videos.py, jobs.py, pyqs.py
+│   │   ├── pipeline/                    # source_guard.py, transcriber.py, open_notebook.py, pyq_seeder.py, question_gen.py
+│   │   └── jobs/                        # pg_queries.py, pg_store.py, rest_store.py, store.py, subject_map.py, runner.py, worker.py
+│   └── tests/                           # PGlite bridge + 28 passing pytest tests
+└── supabase/migrations/                 # [DONE Stage 2]
+    ├── 001_initial_schema.sql           # 8 tables, SELECT-only RLS, options_json, diagram_mermaid
+    └── 002_rpg_rpcs.sql                 # ensure_user_profile, sync_daily_streak, award_attempt_xp
 ```
 
 ---
@@ -334,21 +335,22 @@ gate-xp-farmer/
 
 ### Milestone 1: Windows `.exe` + Roadmap + Open Notebook (OpenRouter + PYQs) + Supabase
 
-#### Task 0: Walking Skeleton — Monorepo, Docker (`open-notebook` + OpenRouter), & Windows Tauri Build
+#### Task 0: Walking Skeleton — Monorepo, Native Open Notebook Guide, & Cloud Windows Tauri Build
+
+**Status:** Tauri 2.0 shell, `.env.example`, native Windows Open Notebook guide, and `.github/workflows/build-windows.yml` are complete (CI Build #1 passed in `5m 37s`). `colab/gate_whisper_batch.ipynb` remains optional/pending.
 
 **Files:**
-- Create: `docker-compose.yml`, `.env.example`, `colab/gate_whisper_batch.ipynb`
-- Create: `apps/desktop-mobile/package.json`, `apps/desktop-mobile/src-tauri/Cargo.toml`, `apps/desktop-mobile/src-tauri/tauri.conf.json`, `apps/desktop-mobile/src-tauri/capabilities/default.json`, `apps/desktop-mobile/src-tauri/src/lib.rs`
+- Created: `.github/workflows/build-windows.yml`, `.env.example`, `docs/guides/open-notebook-native-windows.md`, `apps/desktop-mobile/**`
+- Optional/pending: `colab/gate_whisper_batch.ipynb`
 
-- [ ] **Step 1: Scaffold `docker-compose.yml` & `.env.example`**
-  - Bind `open-notebook` strictly to `127.0.0.1:5055:5055` and `127.0.0.1:8502:8502` (pinned tag), configured with `OPENROUTER_API_KEY`. Place `deeptutor` under Docker Compose `profiles: ["m2-deeptutor"]`.
-- [ ] **Step 2: Initialize Tauri 2.0 Windows shell + Cargo dependencies**
-  - Gate `sentry-minidump` behind `[target.'cfg(not(target_os = "android"))'.dependencies]` in `Cargo.toml`.
-  - Configure `capabilities/default.json` (`core:default`, `store:default`, `sentry:default`, `shell:allow-open`).
-- [ ] **Step 3: Verify Windows walking-skeleton build**
-  - Run: `npm run tauri build -- --target x86_64-pc-windows-msvc` -> Expected: `.exe`/`.msi` builds cleanly.
-- [ ] **Step 4: Commit**
-  - `git add docker-compose.yml .env.example colab/ apps/desktop-mobile/ && git commit -m "chore: bootstrap M1 monorepo, Open Notebook compose, and Windows Tauri skeleton"`
+- [x] **Step 1: Replace Docker Compose with native Windows Open Notebook guide & `.env.example`**
+  - Open Notebook binds to `127.0.0.1:5055` and `:8502` natively without Docker (`docs/guides/open-notebook-native-windows.md`); OpenRouter key entered in Open Notebook UI.
+- [x] **Step 2: Initialize Tauri 2.0 Windows shell + Cargo dependencies**
+  - Configure `capabilities/default.json` (`core:default`, `store:default`, `opener:default`).
+- [x] **Step 3: Verify Windows walking-skeleton build via GitHub Actions**
+  - Run `.github/workflows/build-windows.yml` on `windows-latest` -> PASS in `5m 37s` (no local Rust/MSVC required).
+- [x] **Step 4: Commit**
+  - Committed at `f0a12de` (`feat(desktop): add Tauri 2 shell, Windows CI build, and native Open Notebook guide`).
 
 #### Task 1: Supabase Schema, `SELECT`-Only RLS, & `SECURITY DEFINER` RPG RPCs
 
@@ -514,33 +516,38 @@ it("persists Supabase PKCE session in Tauri Store and refreshes before SSE/API c
 - [ ] **Step 5: Commit**
   - `git add apps/desktop-mobile/src/ && git commit -m "feat(client): add Supabase PKCE auth, configurable worker client, and Sentry/PostHog"`
 
-#### Task 6: State Triad (TanStack Query + Zustand + Redux) & Documented Forge RPG Math
+#### Task 6: State Triad (TanStack Query + Zustand + Redux) Reusing `@gate/rpg-engine`
+
+**Status:** Packages installed in `apps/desktop-mobile/package.json` (`@tanstack/react-query`, `@tanstack/query-async-storage-persister`, `@tanstack/react-query-persist-client`, `zustand`, `@reduxjs/toolkit`, `react-redux`). Implementation next.
 
 **Files:**
-- Create: `apps/desktop-mobile/src/store/forgeMath.ts`, `apps/desktop-mobile/src/store/rpgSlice.ts`, `apps/desktop-mobile/src/store/uiStore.ts`, `apps/desktop-mobile/src/store/store.ts`, `apps/desktop-mobile/src/hooks/useQuests.ts`, `apps/desktop-mobile/src/hooks/useJobRealtime.ts`
+- Reuse: `@gate/rpg-engine` (do NOT recreate `apps/desktop-mobile/src/store/forgeMath.ts`) and `createTauriStoreAdapter` from `@gate/api-client`
+- Create: `apps/desktop-mobile/src/lib/queryClient.ts`, `apps/desktop-mobile/src/store/rpgSlice.ts`, `apps/desktop-mobile/src/store/uiStore.ts`, `apps/desktop-mobile/src/store/store.ts`, `apps/desktop-mobile/src/hooks/useQuests.ts`, `apps/desktop-mobile/src/hooks/useJobRealtime.ts`
 - Test: `apps/desktop-mobile/src/store/__tests__/rpgSlice.test.ts`
 
-- [ ] **Step 1: Write failing unit tests for documented Forge XP curve, GATE CSE subject-to-attribute map, and offline serialized queue**
+- [ ] **Step 1: Write failing unit tests for `rpgSlice` (reusing `@gate/rpg-engine`), `uiStore`, and offline serialized mutation queue**
 
 ```ts
-it("maps GATE CSE subjects to Forge attributes and computes deterministic rank progression", () => {
+it("reconciles RPG state using @gate/rpg-engine and computes deterministic rank progression", () => {
   expect(mapSubjectToAttribute("Theory of Computation")).toBe("Mind");
   expect(calculateLevelAndRank(2500).rankTitle).toBe("Apprentice");
 });
 ```
 
 - [ ] **Step 2: Run test to verify it fails**
-  - Run: `npx vitest run src/store/__tests__/rpgSlice.test.ts` -> Expected: FAIL
+  - Run: `pnpm --filter @gate/desktop-mobile test -- src/store/__tests__/rpgSlice.test.ts` -> Expected: FAIL
 
-- [ ] **Step 3: Implement `forgeMath.ts`, `rpgSlice.ts`, `uiStore.ts`, `useQuests.ts`, and `useJobRealtime.ts`**
-  - Exact XP curve (`xpForLevel(L) = 100 * L * L`), rank ladder (*Initiate -> Apprentice -> Journeyman -> Artisan -> Forgemaster*), GATE CSE mapping (`TOC/OS/CN/DBMS/COA/CD -> Mind`, `Algo/DS/C -> Craft`, `Discrete & Engg Math/Aptitude -> Discipline`).
-  - Persisted TanStack Query mutation cache (`scope: { id: 'attempts' }`); reconcile `rpgSlice` from Postgres RPC responses.
+- [ ] **Step 3: Implement `queryClient.ts`, `rpgSlice.ts`, `uiStore.ts`, `store.ts`, `useQuests.ts`, and `useJobRealtime.ts`**
+  - Reuse `@gate/rpg-engine` for `xpForLevel(L) = 100 * L * L`, rank ladder (*Initiate -> Apprentice -> Journeyman -> Artisan -> Forgemaster*), and GATE CSE mapping.
+  - Persist TanStack Query cache/mutation queue via `createTauriStoreAdapter("query-cache.json", ...)` and `@tanstack/query-async-storage-persister` (`scope: { id: 'attempts' }`).
+  - Keep Zustand strictly under `src/store/uiStore.ts` with narrow selectors; never mirror server rows into Zustand.
+  - Reconcile `rpgSlice` strictly from Postgres RPC snapshots (`award_attempt_xp`, `sync_daily_streak`, `ensure_user_profile`).
 
 - [ ] **Step 4: Run test to verify it passes**
-  - Run: `npx vitest run src/store/__tests__/rpgSlice.test.ts` -> Expected: PASS
+  - Run: `pnpm --filter @gate/desktop-mobile test` -> Expected: PASS
 
 - [ ] **Step 5: Commit**
-  - `git add apps/desktop-mobile/src/ && git commit -m "feat(state): add persisted offline mutation queue, Zustand UI store, and Forge RPG slice"`
+  - `git add apps/desktop-mobile/ && git commit -m "feat(stage6): add persisted query queue, Zustand UI store, and Redux RPG slice"`
 
 #### Task 7: Pen-and-Paper Solve Arena, Roadmap Planner, NAT Gate & M1 Windows Build
 
@@ -569,9 +576,9 @@ it("gates NAT solution behind numeric paper answer input and displays lecture ti
   - `PaperSolveArena.tsx`: Zustand solve timer, KaTeX, NAT tolerance gate, `Calc`/`Concept`/`Formula` mistake tag, and 1-click `source_timestamp_sec` jump link.
   - `TodayView.tsx`: runs `ensure_user_profile()` + `sync_daily_streak()` on mount.
 
-- [ ] **Step 4: Run full Milestone 1 tests & Windows release build**
-  - Run: `npx vitest run` & `pytest services/worker-api/tests/` (All PASS)
-  - Run: `npm run tauri build -- --target x86_64-pc-windows-msvc` (Windows `.exe`/`.msi` PASS)
+- [ ] **Step 4: Run full Milestone 1 tests & trigger Windows CI build**
+  - Run: `pnpm typecheck`, `pnpm test`, `pnpm build`, and `python -m pytest services/worker-api/tests/ -v` (All PASS)
+  - Trigger `.github/workflows/build-windows.yml` on `windows-latest` to produce Windows `.exe`/`.msi` artifacts (no local Rust/MSVC needed).
 
 - [ ] **Step 5: Commit**
   - `git add apps/desktop-mobile/ && git commit -m "feat(m1): ship Windows GATE XP Farmer with Roadmap, PYQ grounding, and PaperSolveArena"`

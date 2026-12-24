@@ -10,7 +10,6 @@ const { sentryInit, sentryCaptureException, posthogInit, posthogCapture } = vi.h
 vi.mock("@sentry/react", () => ({
   init: sentryInit,
   captureException: sentryCaptureException,
-  ErrorBoundary: ({ children }: { children: unknown }) => children,
 }));
 
 vi.mock("posthog-js", () => ({
@@ -64,8 +63,8 @@ describe("@gate/telemetry scrubber & optional SDK init", () => {
     expect(event.message).not.toContain("eyJabc");
   });
 
-  it("stays a safe no-op when Sentry DSN and PostHog key are empty", () => {
-    const status = initTelemetry({ sentryDsn: "", posthogKey: "" });
+  it("stays a safe no-op without loading SDKs when keys are empty", async () => {
+    const status = await initTelemetry({ sentryDsn: "", posthogKey: "" });
     expect(status).toEqual({ sentryEnabled: false, posthogEnabled: false });
     captureEvent("attempt_rated", { rating: "easy" });
     captureException(new Error("preview error"));
@@ -75,8 +74,8 @@ describe("@gate/telemetry scrubber & optional SDK init", () => {
     expect(sentryCaptureException).not.toHaveBeenCalled();
   });
 
-  it("initializes Sentry and PostHog with scrubbing when keys are provided", () => {
-    const status = initTelemetry({
+  it("lazily initializes Sentry and PostHog with scrubbing when keys are provided", async () => {
+    const status = await initTelemetry({
       sentryDsn: "https://public@example.ingest.sentry.io/1",
       posthogKey: "phc_test_key",
       posthogHost: "https://us.i.posthog.com",
@@ -92,6 +91,8 @@ describe("@gate/telemetry scrubber & optional SDK init", () => {
     });
 
     captureEvent("worker_health_checked", { ok: true });
+    captureException(new Error("boom"));
     expect(posthogCapture).toHaveBeenCalledWith("worker_health_checked", { ok: true });
+    expect(sentryCaptureException).toHaveBeenCalledTimes(1);
   });
 });

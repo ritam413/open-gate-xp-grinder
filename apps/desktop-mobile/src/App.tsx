@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   WorkerClient,
   getValidBearerToken,
+  handleAuthCallbackUrl,
   signOutGateUser,
   startPkceLoopbackSignIn,
 } from "@gate/api-client";
@@ -31,10 +32,11 @@ const PREVIEW_SUBJECT = "Operating Systems";
  * FastAPI worker settings, and no-op-safe Sentry/PostHog telemetry.
  */
 export function App() {
-  const [workerUrl, setWorkerUrl] = useState(getActiveWorkerBaseUrl());
+  const [workerUrl, setWorkerUrl] = useState(() => getActiveWorkerBaseUrl());
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [authMessage, setAuthMessage] = useState<string | null>(null);
+  const handledOAuthCodeRef = useRef(false);
 
   const progress = calculateLevelAndRank(PREVIEW_XP);
   const attribute = mapSubjectToAttribute(PREVIEW_SUBJECT);
@@ -43,6 +45,16 @@ export function App() {
     // Restore any saved Tailscale/tunnel worker URL from Tauri Store on startup.
     void hydrateWorkerBaseUrl().then(setWorkerUrl);
     if (!supabaseClient) return;
+
+    // Exchange browser/loopback PKCE callback `?code=` once (guards StrictMode double-run).
+    const currentUrl = window.location.href;
+    if (!handledOAuthCodeRef.current && new URL(currentUrl).searchParams.has("code")) {
+      handledOAuthCodeRef.current = true;
+      void handleAuthCallbackUrl(supabaseClient, currentUrl)
+        .then(() => window.history.replaceState({}, "", window.location.pathname))
+        .catch((err) => setAuthMessage(err instanceof Error ? err.message : "Sign-in callback failed."));
+    }
+
     void supabaseClient.auth.getSession().then(({ data }) => {
       setUserEmail(data.session?.user.email ?? null);
     });
@@ -67,8 +79,13 @@ export function App() {
   }
 
   async function handleSignOut() {
-    await signOutGateUser(supabaseClient);
-    setUserEmail(null);
+    setAuthMessage(null);
+    try {
+      await signOutGateUser(supabaseClient);
+      setUserEmail(null);
+    } catch (err) {
+      setAuthMessage(err instanceof Error ? err.message : "Could not sign out.");
+    }
   }
 
   async function handleTestHealth(normalizedUrl: string) {
@@ -131,7 +148,7 @@ export function App() {
           </div>
         </header>
 
-        {authMessage && (
+        {authMessage ? (
           <div
             role="alert"
             style={{
@@ -143,7 +160,7 @@ export function App() {
           >
             {authMessage}
           </div>
-        )}
+        ) : null}
 
         <section
           style={{

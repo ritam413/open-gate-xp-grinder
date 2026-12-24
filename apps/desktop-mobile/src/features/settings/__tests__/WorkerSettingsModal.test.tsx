@@ -63,4 +63,86 @@ describe("WorkerSettingsModal", () => {
       expect(screen.getByText(/worker offline/i)).toBeInTheDocument();
     });
   });
+
+  it("rejects non-HTTP(S) schemes without calling onTestHealth or onSave", async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    const onTestHealth = vi.fn();
+
+    render(
+      <WorkerSettingsModal
+        open
+        initialUrl="http://127.0.0.1:8000"
+        onClose={vi.fn()}
+        onSave={onSave}
+        onTestHealth={onTestHealth}
+      />,
+    );
+
+    const input = screen.getByLabelText(/worker base url/i);
+    await user.clear(input);
+    await user.type(input, "javascript:alert(1)");
+    await user.click(screen.getByRole("button", { name: /test connection/i }));
+
+    expect(screen.getByRole("alert")).toHaveTextContent(/http/i);
+    expect(onTestHealth).not.toHaveBeenCalled();
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it("shows an error and stays open when saving the worker URL fails", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    const onSave = vi.fn().mockRejectedValue(new Error("Disk full"));
+
+    render(
+      <WorkerSettingsModal
+        open
+        initialUrl="http://127.0.0.1:8000"
+        onClose={onClose}
+        onSave={onSave}
+        onTestHealth={vi.fn()}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: /save settings/i }));
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toHaveTextContent(/disk full/i);
+    });
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("focuses the URL input, closes on Escape, and restores trigger focus", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    const trigger = document.createElement("button");
+    trigger.textContent = "Worker Settings";
+    document.body.appendChild(trigger);
+    trigger.focus();
+
+    const { rerender } = render(
+      <WorkerSettingsModal
+        open
+        initialUrl="http://127.0.0.1:8000"
+        onClose={onClose}
+        onSave={vi.fn()}
+        onTestHealth={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByLabelText(/worker base url/i)).toHaveFocus();
+    await user.keyboard("{Escape}");
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <WorkerSettingsModal
+        open={false}
+        initialUrl="http://127.0.0.1:8000"
+        onClose={onClose}
+        onSave={vi.fn()}
+        onTestHealth={vi.fn()}
+      />,
+    );
+    expect(trigger).toHaveFocus();
+    trigger.remove();
+  });
 });

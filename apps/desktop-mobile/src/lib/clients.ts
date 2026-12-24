@@ -74,8 +74,8 @@ export const workerClient = new WorkerClient({
   getToken: () => getValidBearerToken(supabaseClient),
 });
 
-/** Initialize Sentry and PostHog only when keys exist in the environment. */
-export function initAppTelemetry(): TelemetryStatus {
+/** Initialize Sentry and PostHog lazily only when keys exist in the environment. */
+export function initAppTelemetry(): Promise<TelemetryStatus> {
   return initTelemetry({
     sentryDsn: runtimeConfig.sentryDsn,
     posthogKey: runtimeConfig.posthogKey,

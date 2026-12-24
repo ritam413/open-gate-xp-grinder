@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import {
   WorkerApiError,
   normalizeWorkerBaseUrl,
@@ -6,6 +6,7 @@ import {
 } from "@gate/api-client";
 import { FIERY_OCEAN_COLORS } from "@gate/ui";
 import { Server, X } from "lucide-react";
+import { useModalFocus } from "../../hooks/useModalFocus";
 import { ProbeStatusBanner, type ProbeState } from "./ProbeStatusBanner";
 
 export interface WorkerSettingsModalProps {
@@ -24,6 +25,9 @@ export function WorkerSettingsModal({ open, initialUrl, onClose, onSave, onTestH
   const [urlInput, setUrlInput] = useState(initialUrl);
   const [probe, setProbe] = useState<ProbeState>({ kind: "idle" });
   const [saving, setSaving] = useState(false);
+  const titleId = useId();
+  const inputId = useId();
+  const { containerRef, initialFocusRef } = useModalFocus({ open, onClose });
 
   useEffect(() => {
     if (open) {
@@ -81,7 +85,7 @@ export function WorkerSettingsModal({ open, initialUrl, onClose, onSave, onTestH
     <div
       role="dialog"
       aria-modal="true"
-      aria-labelledby="worker-settings-title"
+      aria-labelledby={titleId}
       style={{
         position: "fixed", inset: 0, zIndex: 50,
         display: "grid", placeItems: "center", padding: "1rem",
@@ -89,6 +93,7 @@ export function WorkerSettingsModal({ open, initialUrl, onClose, onSave, onTestH
       }}
     >
       <div
+        ref={containerRef}
         style={{
           width: "100%", maxWidth: 480, borderRadius: 14, padding: "1.25rem",
           background: FIERY_OCEAN_COLORS.surfaceInk, // Changing this updates the settings modal box background color
@@ -98,7 +103,7 @@ export function WorkerSettingsModal({ open, initialUrl, onClose, onSave, onTestH
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <h2 id="worker-settings-title" style={{ margin: 0, fontSize: "1.1rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+          <h2 id={titleId} style={{ margin: 0, fontSize: "1.1rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
             <Server size={18} color={FIERY_OCEAN_COLORS.turquoise} /> {/* Changing this updates the modal title icon color */}
             Worker Connection
           </h2>
@@ -115,16 +120,13 @@ export function WorkerSettingsModal({ open, initialUrl, onClose, onSave, onTestH
           </button>
         </div>
 
-        <label htmlFor="worker-base-url" style={{ display: "grid", gap: "0.4rem", fontSize: "0.875rem" }}>
-          <span
-            style={{
-              color: FIERY_OCEAN_COLORS.textMuted, // Changing this updates the worker URL input label text color
-            }}
-          >
+        <label htmlFor={inputId} style={{ display: "grid", gap: "0.4rem", fontSize: "0.875rem" }}>
+          <span style={{ color: FIERY_OCEAN_COLORS.textMuted /* Changing this updates the worker URL input label text color */ }}>
             Worker Base URL
           </span>
           <input
-            id="worker-base-url"
+            ref={initialFocusRef}
+            id={inputId}
             type="url"
             value={urlInput}
             onChange={(e) => setUrlInput(e.target.value)}

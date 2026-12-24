@@ -6,8 +6,8 @@ import { FIERY_OCEAN_COLORS } from "@gate/ui";
 import { App } from "./App";
 import { initAppTelemetry } from "./lib/clients";
 
-// Safe no-op when SENTRY_DSN / POSTHOG_KEY are empty in local preview mode.
-initAppTelemetry();
+// Non-blocking and safe no-op when SENTRY_DSN / POSTHOG_KEY are empty in preview mode.
+void initAppTelemetry();
 
 const rootEl = document.getElementById("root");
 if (!rootEl) {

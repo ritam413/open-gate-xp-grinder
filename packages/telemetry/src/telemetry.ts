@@ -1,11 +1,9 @@
 /**
- * @file Optional Sentry (`@sentry/react`) and PostHog (`posthog-js`) wrappers.
+ * @file Optional, lazily loaded Sentry (`@sentry/react`) and PostHog (`posthog-js`) wrappers.
  *
- * When DSN or API keys are empty (local preview mode / unit tests), every
- * function stays a safe no-op so no external network calls are made.
+ * Both SDKs are dynamically imported only when their keys are present so local
+ * preview builds keep startup bundles small and make zero external network calls.
  */
-import * as Sentry from "@sentry/react";
-import posthog from "posthog-js";
 import { scrubSentryEvent, type ScrubbableSentryEvent } from "./scrubber";
 
 export interface TelemetryConfig {
@@ -20,63 +18,75 @@ export interface TelemetryStatus {
   posthogEnabled: boolean;
 }
 
-// Module flags guard against double-init under React StrictMode dev remounts.
-let sentryEnabled = false;
-let posthogEnabled = false;
+type SentryCaptureFn = (error: unknown) => unknown;
+type PostHogCaptureFn = (name: string, properties?: Record<string, unknown>) => unknown;
+
+// Hold initialized SDK callbacks in module scope; guard against StrictMode double-init.
+let sentryCapture: SentryCaptureFn | null = null;
+let posthogCapture: PostHogCaptureFn | null = null;
+
+async function enableSentry(dsn: string, environment: string): Promise<void> {
+  const Sentry = await import("@sentry/react");
+  Sentry.init({
+    dsn,
+    environment,
+    // Scrub auth headers, tokens, and emails before any event leaves the device.
+    beforeSend(event) {
+      return scrubSentryEvent(event as unknown as ScrubbableSentryEvent) as unknown as typeof event;
+    },
+  });
+  sentryCapture = (error) => Sentry.captureException(error);
+}
+
+async function enablePostHog(apiKey: string, apiHost: string): Promise<void> {
+  const { default: posthog } = await import("posthog-js");
+  posthog.init(apiKey, {
+    api_host: apiHost,
+    // Disable automatic DOM/URL capture so study notes and OAuth query params never leak.
+    autocapture: false,
+    capture_pageview: false,
+  });
+  posthogCapture = (name, properties) => posthog.capture(name, properties);
+}
 
 /**
- * Initialize Sentry and PostHog only when their corresponding keys are present.
+ * Dynamically load and initialize Sentry and PostHog only when keys are configured.
  */
-export function initTelemetry(config: TelemetryConfig): TelemetryStatus {
+export async function initTelemetry(config: TelemetryConfig): Promise<TelemetryStatus> {
   const dsn = config.sentryDsn?.trim() ?? "";
   const posthogKey = config.posthogKey?.trim() ?? "";
+  const tasks: Promise<void>[] = [];
 
-  if (dsn && !sentryEnabled) {
-    Sentry.init({
-      dsn,
-      environment: config.environment ?? "development",
-      // Scrub auth headers, tokens, and emails before any event leaves the device.
-      beforeSend(event) {
-        return scrubSentryEvent(event as unknown as ScrubbableSentryEvent) as unknown as typeof event;
-      },
-    });
-    sentryEnabled = true;
+  if (dsn && !sentryCapture) {
+    tasks.push(enableSentry(dsn, config.environment ?? "development"));
+  }
+  if (posthogKey && !posthogCapture) {
+    tasks.push(
+      enablePostHog(posthogKey, config.posthogHost?.trim() || "https://us.i.posthog.com"),
+    );
   }
 
-  if (posthogKey && !posthogEnabled) {
-    posthog.init(posthogKey, {
-      api_host: config.posthogHost?.trim() || "https://us.i.posthog.com",
-      // Disable automatic DOM/URL capture so study notes and OAuth query params never leak.
-      autocapture: false,
-      capture_pageview: false,
-    });
-    posthogEnabled = true;
+  if (tasks.length > 0) {
+    await Promise.all(tasks);
   }
-
-  return { sentryEnabled, posthogEnabled };
+  return {
+    sentryEnabled: sentryCapture !== null,
+    posthogEnabled: posthogCapture !== null,
+  };
 }
 
-/** Capture a product analytics event when PostHog is enabled. */
+/** Capture a product analytics event when PostHog is initialized. */
 export function captureEvent(name: string, properties?: Record<string, unknown>): void {
-  if (!posthogEnabled) {
-    return;
-  }
-  posthog.capture(name, properties);
+  posthogCapture?.(name, properties);
 }
 
-/** Report an error to Sentry when a DSN is configured. */
+/** Report an error to Sentry when a DSN is configured and initialized. */
 export function captureException(error: unknown): void {
-  if (!sentryEnabled) {
-    return;
-  }
-  Sentry.captureException(error);
+  sentryCapture?.(error);
 }
 
-/** Re-export Sentry's React ErrorBoundary for top-level crash containment. */
-export const TelemetryErrorBoundary = Sentry.ErrorBoundary;
-
-/** Reset module flags between unit tests. */
+/** Reset module state between unit tests. */
 export function resetTelemetryForTests(): void {
-  sentryEnabled = false;
-  posthogEnabled = false;
+  sentryCapture = null;
+  posthogCapture = null;
 }
