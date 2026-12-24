@@ -510,22 +510,91 @@ Scaffold the Tauri 2.0 desktop/mobile walking skeleton without requiring local R
 - `pnpm build` -> PASS (`4 successful, 4 total`; `@gate/desktop-mobile` built `40` modules in `3.91s`).
 - Python JSON/PNG/ICO/YAML check -> PASS (`package.json`, `tsconfig.json`, `tauri.conf.json`, `default.json`, `32x32.png`, `128x128.png`, `128x128@2x.png`, `icon.ico`, and `.github/workflows/build-windows.yml` all valid).
 - Post-feature review (`/ponytail-review` + CI check) caught a cold-clone CI build bug in `tauri.conf.json`: `beforeBuildCommand` ran `pnpm build` inside `apps/desktop-mobile/`, which skips building `@gate/rpg-engine` and `@gate/ui` `dist/` on a fresh GitHub Actions checkout. Changed it to `pnpm --dir ../.. exec turbo run build --filter=@gate/desktop-mobile` and removed the unused `OPEN_NOTEBOOK_ENCRYPTION_KEY` line from `.env.example`.
+- GitHub Actions `Build Windows Tauri Installer #1` (`f0a12de`, `windows-latest`) -> **PASS in `5m 37s`** (user screenshot confirmed green checkmark; artifact `gate-xp-farmer-windows`).
 
 ### Current State
 
-The Tauri 2.0 shell, Windows CI workflow, `.env.example`, and native Open Notebook guide are scaffolded and verified locally on the JS/TS side. Ready to commit and push to trigger the first GitHub Actions `.exe` build (or proceed straight to Stage 5 PKCE/worker URL/telemetry UI).
+The Tauri 2.0 shell, Windows CI workflow, `.env.example`, and native Open Notebook guide are pushed to `origin/main` (`f0a12de`) and **GitHub Actions Build #1 passed in `5m 37s`**. Zero local Rust/MSVC/Docker disk space used.
 
 ### Remaining Work
 
-- Commit & push to `main` to run `.github/workflows/build-windows.yml` and confirm the first real `cargo`/`tauri build` on `windows-latest` (including `Cargo.lock` generation in CI).
+- Add `*.tsbuildinfo` to `.gitignore` and untrack `apps/desktop-mobile/tsconfig.tsbuildinfo` in the next commit.
 - **Stage 5 (`Task 5`)**: Implement `@gate/api-client`, `@gate/telemetry` (no-op when keys empty), Supabase PKCE + `tauri-plugin-store`, and `WorkerSettingsModal`.
 
 ### Known Issues
 
-- First GitHub Actions build has not run yet; Cargo will resolve Tauri 2.x crates on `windows-latest` (no local `rustc` installed).
 - Remember to keep Supabase/Sentry/PostHog optional in Stage 5 code so preview mode keeps working without credentials.
 
 ### Next Agent Instructions
 
-1. When the user says to push, commit these files cleanly and push to `origin/main` so GitHub Actions builds the first Windows `.exe` / `.msi` artifact.
-2. Check any CI build errors if the first Tauri run fails, then proceed to **Stage 5** (`Task 5`).
+1. Proceed to **Stage 5** (`Task 5`: Supabase PKCE auth client, `tauri-plugin-store` storage adapter, configurable worker URL modal, optional Sentry/PostHog) while cleaning up `*.tsbuildinfo` in `.gitignore`.
+
+
+## 2026-12-21 — Stage 5: `@gate/api-client`, `@gate/telemetry`, PKCE Auth & Worker Settings Modal
+
+### Objective
+
+Implement and verify **Stage 5** (`Task 5` in `docs/superpowers/plans/2026-12-16-gate-xp-farmer.md`): persistent Tauri Store adapter, optional Supabase PKCE auth client, `fetch`-SSE + configurable `WorkerClient`, regex-scrubbed optional Sentry/PostHog telemetry, and the `WorkerSettingsModal` inside `apps/desktop-mobile/`, while ignoring `*.tsbuildinfo`.
+
+### Changes Made
+
+- **Git hygiene & workspace config**: Added `*.tsbuildinfo` to `.gitignore`, untracked `apps/desktop-mobile/tsconfig.tsbuildinfo`, and added `core-js: false` to `pnpm-workspace.yaml` `allowBuilds` so `pnpm install --frozen-lockfile` stays clean under pnpm 12.
+- **`packages/api-client/` (`@gate/api-client`)**:
+  - `src/storage.ts`: `createTauriStoreAdapter` with injected `loadTauriStore` (and `localStorage` / in-memory fallback outside Tauri).
+  - `src/supabase.ts`: `createGateSupabaseClient` (`flowType: "pkce"`, `autoRefreshToken: true`, `persistSession: true`, returns `null` when env vars are blank).
+  - `src/auth.ts`: `getValidBearerToken` (refreshes 60s before expiry), `startPkceLoopbackSignIn`, `handleAuthCallbackUrl`, `signOutGateUser`.
+  - `src/sse.ts`: `parseSseChunk` handling `\r\n`, partial trailing frames, and skipping `: keepalive` comments.
+  - `src/workerTypes.ts` & `src/workerClient.ts`: split to stay under `<= 120` lines; `WorkerApiError` (`worker_offline`, `invalid_url`, `http_error`), `normalizeWorkerBaseUrl`, and `WorkerClient` (`/health`, video ingest/upload, Colab transcript ingest, cancel/regenerate, PYQ seed, `fetch`-SSE `streamJob`).
+  - `src/__tests__/apiClient.test.ts`: `8/8` Vitest tests passing.
+- **`packages/telemetry/` (`@gate/telemetry`)**:
+  - `src/scrubber.ts`: strips Bearer tokens, JWTs, API key prefixes (`sk-or-v1-`, `sk-`, `phc_`), query secrets, auth/cookie headers, and `user.email`.
+  - `src/telemetry.ts`: no-op-safe `initTelemetry`, `captureEvent`, `captureException`, and `TelemetryErrorBoundary` wrapping `@sentry/react` and `posthog-js`.
+  - `src/__tests__/telemetry.test.ts`: `3/3` Vitest tests passing.
+- **`apps/desktop-mobile/`**:
+  - Added `lucide-react`, `@gate/api-client`, `@gate/telemetry`, and Vitest/RTL test setup (`vitest.config.ts`, `src/__tests__/setup.ts`).
+  - Created `src/vite-env.d.ts`, `src/lib/config.ts`, `src/lib/clients.ts`, `src/features/auth/AuthStatusBar.tsx`, `src/features/settings/ProbeStatusBanner.tsx`, `src/features/settings/WorkerSettingsModal.tsx` (split `ProbeStatusBanner` out so modal is `178 <= 180` lines), and `src/features/settings/__tests__/WorkerSettingsModal.test.tsx`.
+  - Updated `src/main.tsx` (`initAppTelemetry` + `TelemetryErrorBoundary`) and `src/App.tsx` (PKCE status bar, sign-in/out wiring, Worker Settings modal, searchable inline color comments).
+
+### Files Changed
+
+- `.gitignore`, `pnpm-workspace.yaml`, `pnpm-lock.yaml` (Updated)
+- `apps/desktop-mobile/tsconfig.tsbuildinfo` (Untracked)
+- `packages/api-client/**` (Created)
+- `packages/telemetry/**` (Created)
+- `apps/desktop-mobile/package.json`, `vitest.config.ts`, `src/vite-env.d.ts`, `src/main.tsx`, `src/App.tsx`, `src/__tests__/setup.ts`, `src/lib/{config,clients}.ts`, `src/features/auth/AuthStatusBar.tsx`, `src/features/settings/{ProbeStatusBanner,WorkerSettingsModal}.tsx`, `src/features/settings/__tests__/WorkerSettingsModal.test.tsx` (Created/Updated)
+- `context.md`, `features_implemented.md`, `tracker.md` (Updated)
+
+### Verification
+
+- TDD Red phase: confirmed `@gate/api-client` and `@gate/telemetry` failed before implementation, and caught missing trailing blank line in `parseSseChunk` test fixture during initial run.
+- Line-count & inline-SVG audit: all 17 Stage 5 source files pass `AGENTS.md` caps (`workerTypes.ts` 67, `workerClient.ts` 105, `storage.ts` 120, `auth.ts` 117, `ProbeStatusBanner.tsx` 58, `WorkerSettingsModal.tsx` 178, `App.tsx` 198; `svg=False` everywhere, `lucide-react` icons only).
+- `pnpm typecheck` (`turbo run typecheck`) -> PASS (`10/10` tasks across 6 packages).
+- `pnpm test` (`turbo run test`) -> PASS (`@gate/rpg-engine` 5/5, `@gate/ui` 2/2, `@gate/api-client` 8/8, `@gate/telemetry` 3/3, `@gate/desktop-mobile` 2/2 = `20/20` passed).
+- `pnpm build` (`turbo run build`) -> PASS (`6/6` tasks; `@gate/desktop-mobile` Vite bundle built `1949` modules in `16.51s`).
+- Post-split targeted re-verification (`pnpm exec turbo run typecheck test --filter=@gate/api-client --filter=@gate/desktop-mobile`) -> PASS (`8/8` tasks, `@gate/api-client` 8/8 + `@gate/desktop-mobile` 2/2).
+- `pnpm install --frozen-lockfile` -> PASS (`333ms`, `Lockfile passes supply-chain policies`).
+
+### Post-Review Clean-Code & Commenting Pass (2026-12-24)
+
+- Refactored `packages/api-client/src/workerClient.ts` to share URL normalization, Bearer JWT attachment, and `worker_offline` error mapping inside a single `openResponse` helper (removing duplication between `request` and `streamJob`), and added JSDoc descriptions to every public method.
+- Added plain-English `why` comments across `storage.ts`, `auth.ts`, `sse.ts`, `workerTypes.ts`, `scrubber.ts`, `telemetry.ts`, `config.ts`, `clients.ts`, and `App.tsx`.
+- Added searchable UI color comments on icon colors in `AuthStatusBar.tsx` and `WorkerSettingsModal.tsx`, and added visible error handling inside `WorkerSettingsModal`'s `handleSave` while keeping it at `174 <= 180` lines.
+- Verified after refactor: `pnpm typecheck` (`10/10`), `pnpm test` (`9/9` tasks, `20/20` Vitest), `pnpm build` (`6/6`), and line-count caps (all helpers `<= 118`, components `<= 174`, `App.tsx` `200 <= 250`).
+
+### Current State
+
+Stage 5 is implemented, modularized under `AGENTS.md` caps, and verified across all 6 workspace packages (`20/20` Vitest tests + `typecheck` + `build` green). Local preview mode continues to run with zero Supabase, Sentry, or PostHog keys.
+
+### Remaining Work
+
+- Stage 5 post-feature review / checkpoint Q&A (if desired by user).
+- **Note on Desktop Vite Bundle Size:** `@gate/desktop-mobile` main JS chunk is `935.79 kB` (`290.42 kB` gzipped) because Supabase, Sentry, and PostHog are bundled eagerly; consider lazy-loading Sentry/PostHog in a future polish pass.
+- **Note on `pnpm` skill notice:** `pnpm` printed `Packages awaiting approval: posthog-js skills` (non-blocking; do not approve blindly).
+- **Stage 6 (`Task 6`)**: State Triad — TanStack Query v5 + persisted offline mutation queue (`scope: { id: 'attempts' }`), Zustand 60fps timer/SFX/confetti store, Redux Toolkit RPG slice reconciled from RPCs, and Realtime hook.
+- **Stage 7 (`Task 7`)**: `PaperSolveArena`, `RoadmapPlanner`, `WeeklyBossCard`, `VideoIngestModal`, KaTeX + Mermaid rendering.
+
+### Next Agent Instructions
+
+1. When the user starts **Stage 6** (`Task 6`), read `context.md`, `features_implemented.md`, this entry, `docs/stack/stack-docs-react-state.md`, and `Task 6` in `docs/superpowers/plans/2026-12-16-gate-xp-farmer.md`.
+2. Reuse `@gate/rpg-engine` instead of duplicating `forgeMath.ts` inside `apps/desktop-mobile/src/store/` (the V3 plan predates the `@gate/rpg-engine` workspace split).
+3. Keep all Zustand stores strictly under `src/store/` with narrow selectors, and keep server data in TanStack Query only.

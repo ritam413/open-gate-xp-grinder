@@ -14,8 +14,8 @@ Strict Turborepo workspace monorepo (`pnpm@12.29.0` + `turbo@2.11.14`, `apps/*`,
   - `@gate/ui` *(implemented in Stage 1)* (Fiery Ocean design tokens, `AttributeChip`, `RankBadge`, `XpBar`, `BossHpBar`; later KaTeX renderer, Framer Motion springs, `canvas-confetti`)
   - `@gate/rpg-engine` *(implemented in Stage 1)* (pure TypeScript XP curve `100*L^2`, rank ladder, GATE CSE subject-to-attribute map, preview Boss damage math, tolerance-safe `gradeNatAnswer`)
   - `@gate/stage1-playground` (`apps/stage1-playground`) — lightweight Vite preview app (`pnpm dev:stage1`) for Stage 1 visual verification
-  - `@gate/api-client` *(pending Stage 5)* (Supabase PKCE client, `fetch`-SSE with 25s keepalive, multipart upload)
-  - `@gate/telemetry` *(pending Stage 5)* (`@sentry/react` with regex PII scrubber, `posthog-js`)
+  - `@gate/api-client` *(implemented in Stage 5)* (Tauri Store / `localStorage` adapter, optional Supabase PKCE client, Bearer JWT refresh, `fetch`-SSE parser, configurable `WorkerClient` with multipart upload & `worker_offline` typing)
+  - `@gate/telemetry` *(implemented in Stage 5)* (`@sentry/react` with regex PII/Bearer/JWT/email scrubber, `posthog-js`, safe no-op when keys are empty)
 
 ## Delivery & Learning Cadence (User Preference)
 - **Component-wise build:** Build one stage at a time (`Stage 1 -> 7`) without dumping unrequested downstream stages.

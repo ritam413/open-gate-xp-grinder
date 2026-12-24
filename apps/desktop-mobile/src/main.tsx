@@ -1,7 +1,13 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "@gate/ui/tokens.css";
+import { TelemetryErrorBoundary } from "@gate/telemetry";
+import { FIERY_OCEAN_COLORS } from "@gate/ui";
 import { App } from "./App";
+import { initAppTelemetry } from "./lib/clients";
+
+// Safe no-op when SENTRY_DSN / POSTHOG_KEY are empty in local preview mode.
+initAppTelemetry();
 
 const rootEl = document.getElementById("root");
 if (!rootEl) {
@@ -10,6 +16,23 @@ if (!rootEl) {
 
 createRoot(rootEl).render(
   <StrictMode>
-    <App />
+    <TelemetryErrorBoundary
+      fallback={
+        <div
+          style={{
+            minHeight: "100vh",
+            display: "grid",
+            placeItems: "center",
+            padding: "2rem",
+            background: FIERY_OCEAN_COLORS.voidBg, // Changing this updates the crash fallback page background color
+            color: FIERY_OCEAN_COLORS.textPrimary, // Changing this updates the crash fallback text color
+          }}
+        >
+          Something went wrong. Please restart GATE XP Farmer.
+        </div>
+      }
+    >
+      <App />
+    </TelemetryErrorBoundary>
   </StrictMode>,
 );

@@ -1,0 +1,32 @@
+{
+  "name": "@gate/api-client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.4"
+  },
+  "peerDependencies": {
+    "@tauri-apps/plugin-store": "^2.2.0"
+  },
+  "peerDependenciesMeta": {
+    "@tauri-apps/plugin-store": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2",
+    "vitest": "^3.1.1"
+  }
+}
