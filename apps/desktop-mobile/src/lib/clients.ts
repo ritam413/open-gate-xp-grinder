@@ -30,6 +30,11 @@ export const settingsStorage = createTauriStoreAdapter("settings.json", {
   loadTauriStore: loadPluginStore,
 });
 
+/** Persistent store for TanStack Query's offline cache and queued attempt mutations. */
+export const queryCacheStorage = createTauriStoreAdapter("query-cache.json", {
+  loadTauriStore: loadPluginStore,
+});
+
 /** Returns `null` when Supabase env vars are blank (local preview mode). */
 export const supabaseClient = createGateSupabaseClient(
   runtimeConfig.supabaseUrl,

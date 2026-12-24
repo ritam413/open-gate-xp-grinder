@@ -1,10 +1,14 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { Provider } from "react-redux";
+import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import "@gate/ui/tokens.css";
 import { TelemetryErrorBoundary } from "@gate/telemetry";
 import { FIERY_OCEAN_COLORS } from "@gate/ui";
 import { App } from "./App";
 import { initAppTelemetry } from "./lib/clients";
+import { QUERY_CACHE_MAX_AGE_MS, queryClient, queryPersister } from "./lib/queryClient";
+import { store } from "./store/store";
 
 // Non-blocking and safe no-op when SENTRY_DSN / POSTHOG_KEY are empty in preview mode.
 void initAppTelemetry();
@@ -32,7 +36,14 @@ createRoot(rootEl).render(
         </div>
       }
     >
-      <App />
+      <Provider store={store}>
+        <PersistQueryClientProvider
+          client={queryClient}
+          persistOptions={{ persister: queryPersister, maxAge: QUERY_CACHE_MAX_AGE_MS }}
+        >
+          <App />
+        </PersistQueryClientProvider>
+      </Provider>
     </TelemetryErrorBoundary>
   </StrictMode>,
 );
